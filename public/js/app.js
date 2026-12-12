@@ -398,7 +398,7 @@ function applyZoomUI() {
 
 async function onZoom(level) {
   if (S.still || S.zooming || level === S.zoom) return;
-  if (S.recording && (level < 1 || cam.usingUltra)) { toast('Para cambiar a gran angular, termina de grabar.'); return; }
+  if (S.recording && cam.needsLensSwitch(level)) { toast('Para cambiar a gran angular, termina de grabar.'); return; }
   S.zooming = true;
   try {
     await cam.setZoom(level);
@@ -406,8 +406,8 @@ async function onZoom(level) {
     applyCamUI();
     haptic(8);
   } catch (e) {
-    if (e?.message === 'sin-gran-angular') toast('Este celular no tiene lente gran angular (.5×).');
-    else { console.warn('[camifest] zoom:', e); toast('No se pudo cambiar el zoom.'); try { await cam.start(); S.zoom = 1; applyCamUI(); } catch { /* */ } }
+    console.warn('[camifest] zoom:', e); toast('No se pudo cambiar el zoom.');
+    try { await cam.start(); S.zoom = 1; applyCamUI(); } catch { /* */ }
     applyZoomUI();
   } finally { S.zooming = false; }
 }

@@ -4,7 +4,7 @@ export async function permissionState(name) {
   try { return (await navigator.permissions.query({ name })).state; } catch { return 'unknown'; }
 }
 
-const ULTRA_WIDE = /ultra[\s-]?wide|ultrawide|ultra[\s-]?angular|gran[\s-]?angular|\b0[.,]5\b/i;
+const ULTRA_WIDE = /ultra[\s-]?wide|ultrawide|ultra[\s-]?angular|gran[\s-]?angular|\b0[.,][56]x?\b/i;
 const FRONT = /front|user|frontal|delantera|selfie/i;
 
 export class Camera {
@@ -122,37 +122,57 @@ export class Camera {
 
   _hwReaches(level) { return !!this.hw && this.hw.min <= Math.max(level, 0.75); }
 
-  /** ¿Este nivel de zoom se puede lograr en esta cámara? (más de 1× siempre: si no hay zoom propio se recorta) */
-  canZoom(level) {
-    if (level >= 1) return true;
-    if (this.demo) return false;
-    return this._hwReaches(level) || !!this.ultraId;
+  /** ¿Cambiar a este nivel obliga a reabrir otro lente físico? */
+  needsLensSwitch(level) {
+    const needUltra = level < 1 && !this._hwReaches(level) && !!this.ultraId;
+    return needUltra !== this.usingUltra;
   }
 
-  /** Cambia el zoom. Lanza 'sin-gran-angular' si piden 0.5× y el celular no tiene ese lente. */
+  /** Todos los niveles quedan activos; si el celular no soporta .5×, simplemente no cambia el ángulo. */
+  canZoom(level) {
+    return true;
+  }
+
+  /** Cambia el zoom. En .5× intenta lente gran angular o zoom por hardware; si el celular no lo soporta, se queda igual sin error. */
   async setZoom(level) {
-    if (!this.canZoom(level)) throw new Error('sin-gran-angular');
-    const needUltra = level < 1 && !this._hwReaches(level);
+    const needUltra = level < 1 && !this._hwReaches(level) && !!this.ultraId;
     if (needUltra !== this.usingUltra) {
       this.usingUltra = needUltra;
       await this._open(this.facing, needUltra ? this.ultraId : null);
     }
-    let hw = 1, dig = Math.max(1, level);
-    if (this.usingUltra) dig = 1;
-    else if (this.hw && !this.demo) {
-      hw = Math.min(Math.max(level, this.hw.min), this.hw.max);
-      dig = Math.max(1, level / hw);
-      if (!(await this._applyHardwareZoom(hw))) { this.hw = null; hw = 1; dig = Math.max(1, level); }
+    let dig = Math.max(1, level);
+    if (this.usingUltra) {
+      dig = 1;
+    } else if (!this.demo) {
+      if (level < 1) {
+        const target = this._hwReaches(level) ? Math.max(level, this.hw.min) : level;
+        await this._applyHardwareZoom(target);
+        dig = 1;
+      } else if (this.hw) {
+        const hw = Math.min(Math.max(level, this.hw.min), this.hw.max);
+        dig = Math.max(1, level / hw);
+        if (!(await this._applyHardwareZoom(hw))) { this.hw = null; dig = Math.max(1, level); }
+      } else {
+        if (this.zoom < 1) await this._applyHardwareZoom(1);
+        dig = Math.max(1, level);
+      }
     }
     this.zoom = level;
     this.digital = dig;
   }
 
   async _applyHardwareZoom(z) {
+    const track = this.stream?.getVideoTracks?.()[0];
+    if (!track?.applyConstraints) return false;
     try {
-      await this.stream.getVideoTracks()[0].applyConstraints({ advanced: [{ zoom: z }] });
+      await track.applyConstraints({ advanced: [{ zoom: z }] });
       return true;
-    } catch { return false; }
+    } catch {
+      try {
+        await track.applyConstraints({ zoom: z });
+        return true;
+      } catch { return false; }
+    }
   }
 
   /** Pide el micrófono para grabar video. Devuelve la pista de audio o null si no hay permiso. */
