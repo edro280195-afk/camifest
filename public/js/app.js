@@ -4,7 +4,7 @@ import confetti from '../vendor/confetti.module.js';
 import { CONFIG, fillPhrase, ageText } from './config.js';
 import { $, $$, sleep, sleepUntil, toast, haptic, beep, shutterSound, tadaSound, sound, stamp, formatClock, isIOS, setIcon } from './util.js';
 import { loadMascots, loadCustomStickers, renderWordmark, WORD_FAMILY } from './art.js';
-import { FRAMES, buildTheme, renderFrame, W as FW, H as FH } from './frames.js';
+import { FRAMES, buildTheme, renderFrame, frameSize } from './frames.js';
 import { Camera, permissionState } from './camera.js';
 import { capturePhoto, grabStill, composeCollage, startVideoRecording, pickVideoMime } from './capture.js';
 import { saveToDevice, shareFile, downloadBlob } from './share.js';
@@ -237,28 +237,41 @@ let wake = null;
 async function lockScreen() { try { wake = await navigator.wakeLock?.request('screen'); } catch { /* no pasa nada */ } }
 function unlockScreen() { try { wake?.release(); } catch { /* */ } wake = null; }
 
+const landscapePhone = matchMedia('(orientation: landscape) and (max-height: 600px)');
+const isLandscape = () => landscapePhone.matches;
+let lastLandscape = isLandscape();
+
+function syncOrientation() {
+  const land = isLandscape();
+  layoutStage();
+  if (land !== lastLandscape) {
+    refreshOverlay();
+    if (stripBuilt) buildFrameStrip();
+  }
+}
+
 function layoutStage() {
   const wrap = $('#stage-wrap');
-  const w = wrap.clientWidth, h = wrap.clientHeight;
+  const cs = getComputedStyle(wrap);
+  const w = wrap.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const h = wrap.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
   if (w <= 0 || h <= 0) return;
-  let sw = w, sh = (w * 4) / 3;
-  if (sh > h) { sh = h; sw = (h * 3) / 4; }
+  const land = isLandscape();
+  const ratio = land ? 4 / 3 : 3 / 4;
+  let sw = w, sh = w / ratio;
+  if (sh > h) { sh = h; sw = h * ratio; }
   stage.style.width = `${Math.floor(sw)}px`;
   stage.style.height = `${Math.floor(sh)}px`;
-  stage.classList.toggle('full', sw >= w - 1 && w < 900);
+  stage.classList.toggle('is-landscape', land);
+  stage.classList.toggle('full', !land && sw >= w - 1 && w < 900);
+  if (land !== lastLandscape && !S.recording) {
+    refreshOverlay();
+    if (stripBuilt) buildFrameStrip();
+  }
 }
 new ResizeObserver(layoutStage).observe($('#stage-wrap'));
-window.addEventListener('orientationchange', () => setTimeout(layoutStage, 250));
-
-// En horizontal el marco (vertical) solo aprovecha una franja de la cámara: se avisa una sola vez por visita.
-const landscapePhone = matchMedia('(orientation: landscape) and (max-height: 560px)');
-let landscapeHinted = false;
-function hintLandscape() {
-  if (landscapeHinted || S.screen !== 'camera' || !landscapePhone.matches) return;
-  landscapeHinted = true;
-  toast('Tip: en vertical cabe más gente en la foto.', 3500);
-}
-landscapePhone.addEventListener('change', () => setTimeout(hintLandscape, 350));
+landscapePhone.addEventListener('change', () => setTimeout(syncOrientation, 60));
+window.addEventListener('orientationchange', () => setTimeout(syncOrientation, 250));
 
 let camToken = 0;
 
@@ -280,7 +293,6 @@ async function enterCamera() {
     S.zoom = 1;
     applyCamUI();
     lockScreen();
-    hintLandscape();
   } catch (e) {
     if (token !== camToken) return;
     console.warn('[camifest] cámara:', e);
@@ -405,10 +417,17 @@ async function onZoom(level) {
 const currentPhrase = () => S.customPhrase ?? fillPhrase(CONFIG.phrases[S.phraseIndex], party);
 
 function refreshOverlay() {
+  const land = isLandscape();
+  lastLandscape = land;
+  const { w, h } = frameSize(land);
+  if (overlay.width !== w || overlay.height !== h) {
+    overlay.width = w;
+    overlay.height = h;
+  }
   const frame = FRAMES[S.frameIndex];
-  const rendered = renderFrame(frame, buildTheme(party, currentPhrase()), FW);
+  const rendered = renderFrame(frame, buildTheme(party, currentPhrase()), w, { landscape: land });
   const ctx = overlay.getContext('2d');
-  ctx.clearRect(0, 0, FW, FH);
+  ctx.clearRect(0, 0, w, h);
   ctx.drawImage(rendered, 0, 0);
 }
 
@@ -416,9 +435,10 @@ function drawPlaceholder(ctx, w, h) {
   const g = ctx.createLinearGradient(0, 0, w, h);
   g.addColorStop(0, '#bfe3ff'); g.addColorStop(1, '#ffd9b3');
   ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  const s = Math.min(w, h);
   ctx.fillStyle = 'rgba(255,255,255,.6)';
-  ctx.beginPath(); ctx.arc(w / 2, h * 0.42, w * 0.15, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(w / 2, h * 0.8, w * 0.3, h * 0.2, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(w / 2, h * 0.42, s * 0.16, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(w / 2, h * 0.8, s * 0.3, s * 0.22, 0, 0, Math.PI * 2); ctx.fill();
 }
 
 /** Miniatura de "Sin marco": recuadro punteado con un círculo tachado. */
@@ -439,16 +459,18 @@ let stripBuilt = false;
 
 function buildFrameStrip() {
   stripBuilt = true;
+  const land = isLandscape();
+  const tw = land ? 164 : 124, th = land ? 124 : 164;
   const strip = $('#frame-strip');
   strip.replaceChildren();
   FRAMES.forEach((frame, i) => {
     const btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'frame-btn'; btn.setAttribute('role', 'option'); btn.setAttribute('aria-label', `Marco ${frame.name}`);
-    const c = document.createElement('canvas'); c.width = 124; c.height = 164;
+    const c = document.createElement('canvas'); c.width = tw; c.height = th;
     const ctx = c.getContext('2d');
-    drawPlaceholder(ctx, 124, 164);
-    if (frame.bare) drawNoFrameMark(ctx, 124, 164);
-    else ctx.drawImage(renderFrame(frame, buildTheme(party, party.nick), 372), 0, 0, 124, 164);
+    drawPlaceholder(ctx, tw, th);
+    if (frame.bare) drawNoFrameMark(ctx, tw, th);
+    else ctx.drawImage(renderFrame(frame, buildTheme(party, party.nick), tw * 3, { landscape: land }), 0, 0, tw, th);
     const label = document.createElement('span'); label.textContent = frame.name;
     btn.append(c, label);
     btn.addEventListener('click', () => { selectFrame(i); scheduleDrawerClose(); });
@@ -665,7 +687,7 @@ async function onShutter() {
         setShots(i);
         const wait = S.timer || (i === 0 ? 0 : CONFIG.collageGapSeconds);
         if (!(await runCountdown(wait))) return;
-        stills.push(grabStill({ source: currentSource(), mirror: mirror(), zoom: zoomNow() }));
+        stills.push(grabStill({ source: currentSource(), mirror: mirror(), zoom: zoomNow(), landscape: overlay.width > overlay.height }));
         doFlash();
         setShots(i + 1);
         if (i < CONFIG.collageShots - 1) await sleep(700);
@@ -728,6 +750,7 @@ function showResult(res, kind) {
   S.result = { ...res, kind, url, filename: `${slug(party.name)}-fiesta-${stamp()}.${res.ext}`, uploaded: false, uploading: false, ctrl: null };
 
   const box = $('#result-media');
+  box.classList.toggle('is-landscape', !!res.landscape);
   box.replaceChildren();
   let el;
   if (kind === 'video') {

@@ -148,7 +148,10 @@ function buildTile(item, delay) {
   const photo = document.createElement('span'); photo.className = 'tile-photo';
   const img = document.createElement('img');
   img.loading = 'lazy'; img.decoding = 'async'; img.alt = '';
-  img.addEventListener('load', () => photo.classList.add('is-loaded'), { once: true });
+  img.addEventListener('load', () => {
+    photo.classList.toggle('is-landscape', img.naturalWidth > img.naturalHeight);
+    photo.classList.add('is-loaded');
+  }, { once: true });
   img.src = item.thumbUrl || item.url;
   photo.appendChild(img);
   if (item.kind === 'video') { const p = document.createElement('span'); p.className = 'play'; p.innerHTML = icon('play'); photo.appendChild(p); }

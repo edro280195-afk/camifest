@@ -21,41 +21,50 @@ export const toBlob = (canvas, type = 'image/jpeg', quality = 0.92) =>
   new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('No se pudo crear la imagen'))), type, quality));
 
 async function makeThumb(canvas) {
-  const t = newCanvas(360, 480);
-  t.getContext('2d').drawImage(canvas, 0, 0, 360, 480);
+  const landscape = canvas.width > canvas.height;
+  const tw = landscape ? 480 : 360, th = landscape ? 360 : 480;
+  const t = newCanvas(tw, th);
+  t.getContext('2d').drawImage(canvas, 0, 0, tw, th);
   return toBlob(t, 'image/jpeg', 0.78);
 }
 
 /** Una foto: cámara + marco. */
 export async function capturePhoto({ source, mirror, overlay, zoom = 1 }) {
-  const canvas = newCanvas(PHOTO_W, PHOTO_H);
+  const landscape = overlay.width > overlay.height;
+  const w = landscape ? PHOTO_H : PHOTO_W, h = landscape ? PHOTO_W : PHOTO_H;
+  const canvas = newCanvas(w, h);
   const ctx = canvas.getContext('2d', { alpha: false });
-  drawCover(ctx, source, PHOTO_W, PHOTO_H, mirror, zoom);
-  ctx.drawImage(overlay, 0, 0, PHOTO_W, PHOTO_H);
-  return { blob: await toBlob(canvas), thumbBlob: await makeThumb(canvas), mime: 'image/jpeg', ext: 'jpg', canvas };
+  drawCover(ctx, source, w, h, mirror, zoom);
+  ctx.drawImage(overlay, 0, 0, w, h);
+  return { blob: await toBlob(canvas), thumbBlob: await makeThumb(canvas), mime: 'image/jpeg', ext: 'jpg', canvas, landscape };
 }
 
 /** Toma una imagen fija (sin marco) para armar el collage. */
-export function grabStill({ source, mirror, zoom = 1, w = PHOTO_W / 2, h = PHOTO_H / 2 }) {
-  const canvas = newCanvas(w, h);
-  drawCover(canvas.getContext('2d', { alpha: false }), source, w, h, mirror, zoom);
+export function grabStill({ source, mirror, zoom = 1, landscape = false, w, h }) {
+  const sw = w ?? (landscape ? PHOTO_H : PHOTO_W) / 2;
+  const sh = h ?? (landscape ? PHOTO_W : PHOTO_H) / 2;
+  const canvas = newCanvas(sw, sh);
+  drawCover(canvas.getContext('2d', { alpha: false }), source, sw, sh, mirror, zoom);
   return canvas;
 }
 
 /** Junta 4 fotos en una cuadrícula 2×2 y les pone el marco encima. */
 export async function composeCollage({ stills, overlay, bare = false }) {
-  const canvas = newCanvas(PHOTO_W, PHOTO_H);
+  const landscape = overlay.width > overlay.height;
+  const w = landscape ? PHOTO_H : PHOTO_W, h = landscape ? PHOTO_W : PHOTO_H;
+  const canvas = newCanvas(w, h);
   const ctx = canvas.getContext('2d', { alpha: false });
-  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, PHOTO_W, PHOTO_H);
-  const gap = bare ? 12 : 14, margin = bare ? 24 : 70, cw = (PHOTO_W - margin * 2 - gap) / 2, ch = (PHOTO_H - margin * 2 - gap) / 2;
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+  const gap = bare ? 12 : 14, margin = bare ? 24 : (landscape ? 56 : 70);
+  const cw = (w - margin * 2 - gap) / 2, ch = (h - margin * 2 - gap) / 2;
   stills.slice(0, 4).forEach((still, i) => {
     const x = margin + (i % 2) * (cw + gap), y = margin + Math.floor(i / 2) * (ch + gap);
     ctx.save(); ctx.beginPath(); ctx.rect(x, y, cw, ch); ctx.clip();
     ctx.drawImage(still, x, y, cw, ch);
     ctx.restore();
   });
-  ctx.drawImage(overlay, 0, 0, PHOTO_W, PHOTO_H);
-  return { blob: await toBlob(canvas), thumbBlob: await makeThumb(canvas), mime: 'image/jpeg', ext: 'jpg', canvas };
+  ctx.drawImage(overlay, 0, 0, w, h);
+  return { blob: await toBlob(canvas), thumbBlob: await makeThumb(canvas), mime: 'image/jpeg', ext: 'jpg', canvas, landscape };
 }
 
 // ───────────────────────── video ─────────────────────────
@@ -78,17 +87,19 @@ export function pickVideoMime() {
  * Devuelve { stop(): Promise<resultado>, cancel() }.
  */
 export function startVideoRecording({ source, mirror, overlay, audioTrack, maxMs, onTick, getZoom = () => 1 }) {
-  const canvas = newCanvas(VIDEO_W, VIDEO_H);
+  const landscape = overlay.width > overlay.height;
+  const vw = landscape ? VIDEO_H : VIDEO_W, vh = landscape ? VIDEO_W : VIDEO_H;
+  const canvas = newCanvas(vw, vh);
   const ctx = canvas.getContext('2d', { alpha: false });
-  const small = newCanvas(VIDEO_W, VIDEO_H);
-  small.getContext('2d').drawImage(overlay, 0, 0, VIDEO_W, VIDEO_H);
+  const small = newCanvas(vw, vh);
+  small.getContext('2d').drawImage(overlay, 0, 0, vw, vh);
 
   let running = true, raf = 0, thumbBlob = null, thumbTaken = false;
   const t0 = performance.now();
 
   const draw = () => {
     if (!running) return;
-    drawCover(ctx, source, VIDEO_W, VIDEO_H, mirror, getZoom());
+    drawCover(ctx, source, vw, vh, mirror, getZoom());
     ctx.drawImage(small, 0, 0);
     const elapsed = performance.now() - t0;
     if (!thumbTaken && elapsed > 700) { thumbTaken = true; makeThumb(canvas).then((b) => { thumbBlob = b; }); }
@@ -113,7 +124,7 @@ export function startVideoRecording({ source, mirror, overlay, audioTrack, maxMs
     const type = (recorder.mimeType || mimeType || 'video/webm').split(';')[0];
     const blob = new Blob(chunks, { type });
     if (!thumbBlob) { try { thumbBlob = await makeThumb(canvas); } catch { /* sin miniatura */ } }
-    resolveDone({ blob, thumbBlob, mime: type, ext: type.includes('mp4') ? 'mp4' : 'webm', durationMs: performance.now() - t0 });
+    resolveDone({ blob, thumbBlob, mime: type, ext: type.includes('mp4') ? 'mp4' : 'webm', durationMs: performance.now() - t0, landscape });
   };
   recorder.onerror = (e) => rejectDone(e.error || new Error('Error al grabar'));
 

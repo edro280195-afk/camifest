@@ -193,12 +193,19 @@ function waitForVideoSize(video) {
   });
 }
 
-/** Cámara de mentiras: un lienzo animado, para probar el flujo en una compu sin webcam. */
+/** Cámara de mentiras: un lienzo animado 4:3, para probar el flujo en una compu sin webcam. */
 function createDemoStream() {
   const c = document.createElement('canvas');
-  c.width = 720; c.height = 960;
+  c.width = 960; c.height = 720;
   const g = c.getContext('2d');
   let raf = 0, t0 = performance.now();
+  const person = (cx, cy, r, skin, shirt, bob) => {
+    g.fillStyle = shirt; g.beginPath(); g.ellipse(cx, cy + r * 2.1, r * 1.4, r * 1.1, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = skin; g.beginPath(); g.arc(cx, cy + bob, r, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#3b2a25'; g.beginPath(); g.arc(cx - r * 0.32, cy - r * 0.14 + bob, r * 0.1, 0, 7); g.arc(cx + r * 0.32, cy - r * 0.14 + bob, r * 0.1, 0, 7); g.fill();
+    g.strokeStyle = '#3b2a25'; g.lineWidth = Math.max(5, r * 0.07); g.lineCap = 'round';
+    g.beginPath(); g.arc(cx, cy + r * 0.14 + bob, r * 0.42, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
+  };
   const loop = (now) => {
     const t = (now - t0) / 1000;
     const grad = g.createLinearGradient(0, 0, c.width, c.height);
@@ -206,16 +213,15 @@ function createDemoStream() {
     g.fillStyle = grad; g.fillRect(0, 0, c.width, c.height);
     for (let i = 0; i < 7; i++) {
       g.fillStyle = `hsla(${(i * 50 + t * 30) % 360},80%,70%,.45)`;
-      g.beginPath(); g.arc(360 + Math.cos(t * 0.7 + i) * 260, 480 + Math.sin(t * 0.9 + i * 1.7) * 360, 70 + i * 12, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(480 + Math.cos(t * 0.7 + i) * 340, 360 + Math.sin(t * 0.9 + i * 1.7) * 260, 56 + i * 10, 0, Math.PI * 2); g.fill();
     }
-    // "persona" de mentiras
-    g.fillStyle = '#d99a6c'; g.beginPath(); g.arc(360, 420 + Math.sin(t * 2) * 8, 120, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#3b2a25'; g.beginPath(); g.arc(320, 400, 12, 0, 7); g.arc(400, 400, 12, 0, 7); g.fill();
-    g.strokeStyle = '#3b2a25'; g.lineWidth = 8; g.lineCap = 'round'; g.beginPath(); g.arc(360, 440, 50, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
-    g.fillStyle = '#4f7fd1'; g.beginPath(); g.ellipse(360, 760, 190, 150, 0, 0, Math.PI * 2); g.fill();
-    g.fillStyle = 'rgba(0,0,0,.55)'; g.font = '700 34px system-ui, sans-serif'; g.textAlign = 'center';
-    g.fillText('CÁMARA DE PRUEBA', 360, 70);
-    g.font = '500 26px system-ui, sans-serif'; g.fillText(new Date().toLocaleTimeString(), 360, 112);
+    // 3 "personas" de mentiras: en horizontal caben todas cómodamente
+    person(220, 345, 76, '#e5b186', '#f26d7d', Math.sin(t * 2 + 1) * 6);
+    person(740, 345, 76, '#c68658', '#52b788', Math.sin(t * 2 + 2) * 6);
+    person(480, 320, 92, '#d99a6c', '#4f7fd1', Math.sin(t * 2) * 7);
+    g.fillStyle = 'rgba(0,0,0,.55)'; g.font = '700 30px system-ui, sans-serif'; g.textAlign = 'center';
+    g.fillText('CÁMARA DE PRUEBA', 480, 58);
+    g.font = '500 22px system-ui, sans-serif'; g.fillText(new Date().toLocaleTimeString(), 480, 92);
     raf = requestAnimationFrame(loop);
   };
   raf = requestAnimationFrame(loop);
