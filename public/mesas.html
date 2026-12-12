@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Tarjetas de mesa · Fiesta de Camila</title>
+  <style>
+    @font-face { font-family: 'Blue Custard'; src: url('fonts/blue-custard-es.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+    @font-face { font-family: 'Fredoka'; src: url('fonts/fredoka-latin-wght-normal.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
+    :root { --navy: #27315F; --coral: #FF7A59; --ink: #3B2A25; --muted: #6F5A4A; }
+    * { box-sizing: border-box; }
+    .icon { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.2em; }
+    body { margin: 0; overflow-x: hidden; font-family: 'Blue Custard', 'Fredoka', 'Arial Rounded MT Bold', system-ui, sans-serif; letter-spacing: .015em; background: #e9dfc9; color: var(--ink); }
+
+    /* ── barra de herramientas (no se imprime) ── */
+    .tools { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; justify-content: center; padding: .8rem; background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.12); }
+    .tools label { font-weight: 600; }
+    .tools input { font: inherit; padding: .5rem .9rem; border: 3px solid #EBD9B4; border-radius: 999px; outline: none; }
+    .tools input:focus { border-color: #5BC0EB; }
+    .tools input[type=url] { width: min(420px, 90vw); }
+    .tools input[type=number] { width: 5.2em; text-align: center; }
+    .tools button { font: inherit; font-weight: 600; padding: .6rem 1.2rem; border: 0; border-radius: 999px; background: var(--coral); color: #fff; cursor: pointer; box-shadow: 0 4px 0 #E5593A; }
+    .tips { width: 100%; max-width: 760px; text-align: center; font-size: .9rem; line-height: 1.35; color: #6f5a4a; margin: 0; }
+
+    .sheets { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 1rem 0 2rem; }
+    .sheet-wrap { flex: none; }
+    .sheet-box { transform-origin: 0 0; width: 816px; height: 1056px; }
+
+    /* ── hoja tamaño Carta: 816 × 1056 px (8.5 × 11 in) con 0.25 in de margen ── */
+    .sheet { position: relative; width: 816px; height: 1056px; overflow: hidden; background: #fff; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+
+    /* cada tira mide 4 × 10.5 in; doblada por la mitad queda de 4 × 5.25 in */
+    .tent { position: absolute; top: 24px; width: 384px; height: 1008px; }
+    .tent.t1 { left: 24px; }
+    .tent.t2 { left: 408px; }
+    .cut { position: absolute; inset: 0; border: 1.5px dashed #B9B0A3; pointer-events: none; }
+    .fold { position: absolute; left: 0; right: 0; top: 504px; border-top: 1.5px dashed #C9BFB2; text-align: center; height: 0; }
+    .fold span { position: relative; top: -.62em; padding: 0 .6em; background: #fff; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: #A79D90; }
+
+    .panel { position: absolute; left: 0; width: 384px; height: 504px; padding: 10px 22px 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .panel.front { top: 504px; }
+    .panel.back { top: 0; transform: rotate(180deg); }   /* la mitad de arriba va de cabeza: al doblar se lee derecha desde atrás */
+
+    .flags { width: 340px; height: 28px; margin-top: 4px; flex: none; }
+    .head { position: relative; width: 340px; height: 100px; flex: none; display: flex; justify-content: center; align-items: flex-end; margin-top: 2px; }
+    .head .wm { width: 196px; height: 90px; margin-bottom: 2px; }
+    .head .wm img { display: block; width: 100%; height: 100%; }
+    .head .pup { position: absolute; bottom: 0; width: 72px; }
+    .head .pup img { display: block; width: 100%; height: auto; }
+    .head .pup.l { left: 0; transform: rotate(-4deg); }
+    .head .pup.r { right: 0; transform: rotate(4deg); }
+
+    h2 { margin: 4px 0 0; font-size: 26px; line-height: 1; font-weight: 700; color: var(--navy); white-space: nowrap; }
+    h2 span { color: var(--coral); }
+
+    .qrbox { margin-top: 10px; padding: 9px; background: #fff; border-radius: 24px; border: 7px solid var(--coral); flex: none; }
+    .qrbox svg.qr { display: block; width: 190px; height: 190px; }
+
+    .scan { margin: 9px 0 0; font-size: 21px; font-weight: 600; color: var(--navy); line-height: 1.05; }
+    .how { margin: 4px 0 0; font-size: 14px; color: var(--muted); line-height: 1.15; }
+    .url { margin: 4px 0 0; font-size: 13px; color: #8A735F; letter-spacing: .03em; }
+
+    @media print {
+      @page { size: letter; margin: 0; }
+      body { background: #fff; }
+      .tools { display: none !important; }
+      .sheets { display: block; padding: 0; gap: 0; }
+      .sheet-wrap { width: auto !important; height: auto !important; break-after: page; page-break-after: always; }
+      .sheet-wrap:last-child { break-after: auto; page-break-after: auto; }
+      .sheet-box { transform: none !important; }
+      .sheet { box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="tools">
+    <label for="url">Dirección de la página:</label>
+    <input id="url" type="url" placeholder="https://tu-fiesta.vercel.app/" inputmode="url" autocomplete="off">
+    <label for="count">Tarjetas:</label>
+    <input id="count" type="number" min="1" max="40" step="1" value="10">
+    <button id="btn-print" type="button"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-printer"/></svg> Imprimir</button>
+    <p class="tips">Salen 2 tarjetas por hoja. Imprime en tamaño Carta al 100 % (sin ajustar a la página) y sin encabezados ni pies de página; mejor en cartulina. Corta por la línea punteada exterior, dobla por la línea del centro y párala sobre la mesa: queda de unos 10 × 13 cm, con el código por los dos lados.</p>
+  </div>
+
+  <div class="sheets" id="sheets"></div>
+
+  <script src="vendor/qrcode.js"></script>
+  <script type="module">
+    import { CONFIG, ageText } from './js/config.js';
+    import { renderWordmark, WORD_FAMILY } from './js/art.js';
+
+    const party = CONFIG.party;
+    const $ = (s) => document.querySelector(s);
+    const params = new URLSearchParams(location.search);
+    const colors = ['#FF7A59', '#FFC93C', '#5BC0EB', '#7BD8A4', '#FF8FB1', '#B79CED'];
+    const isLocal = /^(localhost|127\.|\[::1\])/.test(location.hostname);
+
+    const urlInput = $('#url'), countInput = $('#count');
+    urlInput.value = params.get('url') || localStorage.getItem('camifest.qrUrl') || (isLocal ? 'https://camifest.vercel.app/' : new URL('./', location.href).href);
+    countInput.value = String(Math.min(40, Math.max(1, Number(params.get('n')) || Number(localStorage.getItem('camifest.tents')) || 10)));
+    document.title = `Tarjetas de mesa · Fiesta de ${party.name}`;
+
+    // banderines finos para el borde de arriba de cada cara
+    function flagsSvg() {
+      let s = '<path d="M2 6 Q170 26 338 6" fill="none" stroke="#8c7461" stroke-width="2"/>';
+      const n = 9;
+      for (let i = 0; i < n; i++) {
+        const t = (i + 0.5) / n, x = 2 + 336 * t, y = 6 + 20 * 2 * t * (1 - t) * 1.0;
+        s += `<polygon points="${(x - 15).toFixed(1)},${(y - 1).toFixed(1)} ${(x + 15).toFixed(1)},${(y - 1).toFixed(1)} ${x.toFixed(1)},${(y + 25).toFixed(1)}" fill="${colors[i % colors.length]}"/>`;
+      }
+      return `<svg class="flags" viewBox="0 0 340 34" preserveAspectRatio="none" aria-hidden="true">${s}</svg>`;
+    }
+
+    let wordmarkSrc = '';
+    let qrSvg = '';
+
+    function makeQr(text) {
+      if (!text) return '';
+      const qr = qrcode(0, 'Q');   // corrección de errores nivel Q (25 %): aguanta rayones y dobleces
+      qr.addData(text); qr.make();
+      const wrap = document.createElement('div');
+      wrap.innerHTML = qr.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
+      const svg = wrap.querySelector('svg');
+      svg.classList.add('qr'); svg.setAttribute('shape-rendering', 'crispEdges');
+      return wrap.innerHTML;
+    }
+
+    function panel(side) {
+      const text = urlInput.value.trim();
+      return `
+        <div class="panel ${side}">
+          ${flagsSvg()}
+          <div class="head">
+            <div class="pup l"><img src="characters/personaje-1.png" alt="" onerror="this.remove()"></div>
+            <div class="wm">${wordmarkSrc ? `<img src="${wordmarkSrc}" alt="Fiesta de ${party.nick}">` : ''}</div>
+            <div class="pup r"><img src="characters/personaje-2.png" alt="" onerror="this.remove()"></div>
+          </div>
+          <h2>¡${party.name} <span>cumple ${ageText(party.age)}!</span></h2>
+          <div class="qrbox">${qrSvg}</div>
+          <p class="scan">Escanea y tómate una foto</p>
+          <p class="how">Apunta la cámara de tu celular al código</p>
+          <p class="url">${text.replace(/^https?:\/\//, '').replace(/\/$/, '')}</p>
+        </div>`;
+    }
+
+    function tent(pos) {
+      return `<div class="tent ${pos}"><div class="cut"></div>${panel('back')}${panel('front')}<div class="fold"><span>Dobla aquí</span></div></div>`;
+    }
+
+    function render() {
+      const n = Math.min(40, Math.max(1, Math.round(Number(countInput.value)) || 1));
+      qrSvg = makeQr(urlInput.value.trim());
+      localStorage.setItem('camifest.qrUrl', urlInput.value.trim());
+      localStorage.setItem('camifest.tents', String(n));
+      const sheets = Math.ceil(n / 2);
+      let html = '';
+      for (let i = 0; i < sheets; i++) {
+        const second = i * 2 + 1 < n;
+        html += `<div class="sheet-wrap"><div class="sheet-box"><div class="sheet">${tent('t1')}${second ? tent('t2') : ''}</div></div></div>`;
+      }
+      $('#sheets').innerHTML = html;
+      fit();
+    }
+
+    // vista previa ajustada al ancho de pantalla
+    function fit() {
+      const vw = Math.min(innerWidth, document.documentElement.clientWidth || innerWidth);
+      const s = Math.min(1, (vw - 24) / 816);
+      document.querySelectorAll('.sheet-wrap').forEach((wrap) => {
+        wrap.querySelector('.sheet-box').style.transform = `scale(${s})`;
+        wrap.style.width = `${816 * s}px`; wrap.style.height = `${1056 * s}px`;
+      });
+    }
+
+    urlInput.addEventListener('input', render);
+    countInput.addEventListener('input', render);
+    addEventListener('resize', fit);
+    $('#btn-print').addEventListener('click', () => window.print());
+
+    (async () => {
+      try { await Promise.race([document.fonts.load(`700 100px "${WORD_FAMILY}"`), new Promise((r) => setTimeout(r, 2500))]); } catch { /* respaldo */ }
+      // el rótulo se dibuja una sola vez, al doble de tamaño para que se vea nítido al imprimir
+      wordmarkSrc = renderWordmark({ text: party.nick, eyebrow: 'Fiesta de', width: 1440, height: 660, size: 340 }).toDataURL('image/png');
+      render();
+      document.body.dataset.ready = '1';
+    })();
+  </script>
+</body>
+</html>

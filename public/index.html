@@ -25,6 +25,7 @@
     <div class="bunting" id="bunting" aria-hidden="true"></div>
 
     <div class="welcome">
+      <div class="welcome-art">
       <div class="name-title" id="name-title"></div>
 
       <div class="hero" id="hero" role="button" tabindex="0" aria-label="Toca a Bingo para celebrar">
@@ -37,6 +38,9 @@
       </div>
 
       <h1 id="hero-title" aria-label="Camila cumple 1 añito">Camila cumple 1 añito</h1>
+      </div>
+
+      <div class="welcome-copy">
       <p class="lead">Toma fotos, videos y collages con los marcos de la fiesta, guárdalos en tu celular y compártelos con todos.</p>
 
       <label class="name-field" id="name-field" hidden>
@@ -57,6 +61,7 @@
         <input id="file-pick" type="file" accept="image/*" hidden>
       </div>
       <p class="fineprint"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-shield-check"/></svg><span id="privacy-note">Tus fotos y videos se guardan en el álbum privado de la fiesta. Antes de guardar cada uno puedes decidir si lo compartes o no.</span></p>
+      </div>
     </div>
   </section>
 
@@ -118,6 +123,9 @@
         <div class="bar-right">
           <button class="round" id="btn-gallery" type="button" aria-label="Usar una foto de mi galería">
             <svg class="icon" aria-hidden="true"><use href="icons.svg#i-image-plus"/></svg>
+          </button>
+          <button class="round" id="btn-fullscreen" type="button" aria-label="Pantalla completa" hidden>
+            <svg class="icon" aria-hidden="true"><use href="icons.svg#i-maximize"/></svg>
           </button>
           <button class="round" id="btn-sound" type="button" aria-label="Sonido">
             <svg class="icon" aria-hidden="true"><use href="icons.svg#i-volume-2"/></svg>

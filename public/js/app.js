@@ -250,10 +250,13 @@ function layoutStage() {
 new ResizeObserver(layoutStage).observe($('#stage-wrap'));
 window.addEventListener('orientationchange', () => setTimeout(layoutStage, 250));
 
-// En horizontal el marco (vertical) solo aprovecha una franja de la cámara: se avisa para que lo volteen.
+// En horizontal el marco (vertical) solo aprovecha una franja de la cámara: se avisa una sola vez por visita.
 const landscapePhone = matchMedia('(orientation: landscape) and (max-height: 560px)');
+let landscapeHinted = false;
 function hintLandscape() {
-  if (S.screen === 'camera' && landscapePhone.matches) toast('Usa el celular en vertical para que quepa más gente en la foto.', 4500);
+  if (landscapeHinted || S.screen !== 'camera' || !landscapePhone.matches) return;
+  landscapeHinted = true;
+  toast('Tip: en vertical cabe más gente en la foto.', 3500);
 }
 landscapePhone.addEventListener('change', () => setTimeout(hintLandscape, 350));
 
@@ -833,7 +836,7 @@ $('#btn-perm-back').addEventListener('click', back);
 $('#btn-album').addEventListener('click', () => goto('album'));
 $('#btn-to-album').addEventListener('click', () => goto('album'));
 $('#btn-album-back').addEventListener('click', back);
-$('#btn-close').addEventListener('click', back);
+$('#btn-close').addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); back(); });
 
 $('#hero').addEventListener('click', celebrate);
 $('#hero').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); celebrate(); } });
@@ -850,6 +853,24 @@ $('#btn-flip').addEventListener('click', async () => {
   try { await cam.flip(); S.zoom = 1; applyCamUI(); } catch (e) { console.warn(e); toast('No se pudo cambiar de cámara.'); try { await cam.start(); S.zoom = 1; applyCamUI(); } catch { /* */ } }
 });
 $('#btn-sound').addEventListener('click', () => { sound.toggle(); updateModeUI(); beep(900, 0.08); });
+
+// Pantalla completa (útil en horizontal: se esconden las barras del navegador y el marco crece).
+const fsBtn = $('#btn-fullscreen');
+const canFullscreen = !!document.documentElement.requestFullscreen && !isIOS;
+if (canFullscreen) fsBtn.hidden = false;
+function syncFullscreenUI() {
+  const on = !!document.fullscreenElement;
+  setIcon(fsBtn, on ? 'minimize' : 'maximize');
+  fsBtn.setAttribute('aria-label', on ? 'Salir de pantalla completa' : 'Pantalla completa');
+  setTimeout(layoutStage, 200);
+}
+fsBtn.addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+  } catch (e) { console.warn(e); toast('Tu navegador no dejó pasar a pantalla completa.'); }
+});
+document.addEventListener('fullscreenchange', syncFullscreenUI);
 
 $('#btn-timer').addEventListener('click', toggleTimerPop);
 $$('#timer-pop button').forEach((b) => b.addEventListener('click', () => setTimer(Number(b.dataset.timer))));
