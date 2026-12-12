@@ -39,6 +39,11 @@
       <h1 id="hero-title" aria-label="Camila cumple 1 añito">Camila cumple 1 añito</h1>
       <p class="lead">Toma fotos, videos y collages con los marcos de la fiesta, guárdalos en tu celular y compártelos con todos.</p>
 
+      <label class="name-field" id="name-field" hidden>
+        <svg class="icon" aria-hidden="true"><use href="icons.svg#i-user-round"/></svg>
+        <input id="guest-name" type="text" maxlength="24" placeholder="Tu nombre (opcional)" aria-label="Tu nombre, opcional. Aparece junto a tus recuerdos en el álbum" autocomplete="given-name" autocapitalize="words" enterkeyhint="done" spellcheck="false">
+      </label>
+
       <button id="btn-start" class="btn btn-primary btn-xl cta" type="button">
         <svg class="icon" aria-hidden="true"><use href="icons.svg#i-camera"/></svg><span>Abrir la cámara</span>
       </button>
@@ -213,7 +218,7 @@
         <label class="switch" id="switch-album" hidden>
           <input type="checkbox" id="chk-album" checked>
           <span class="track"><i></i></span>
-          <span class="label">Compartir en el álbum de la fiesta</span>
+          <span class="label" id="share-label">Compartir en el álbum de la fiesta</span>
         </label>
         <button id="btn-save" class="btn btn-primary btn-xl" type="button"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-download"/></svg><span>Guardar en mi celular</span></button>
         <div class="welcome-row">

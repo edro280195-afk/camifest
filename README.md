@@ -121,6 +121,10 @@ Abre `http://localhost:8765/?demo=1&api=mock`:
   o `Camifest__Enabled=false`.
 - En cada recuerdo, el interruptor "Compartir en el álbum de la fiesta" viene encendido (si el API está activo):
   la subida empieza al terminar la foto, y el invitado puede apagarlo para que se cancele y se quede solo en su celular.
+- Nombre opcional: en la pantalla de inicio cada invitado puede escribir su nombre (se recuerda en su celular) y aparece
+  junto a sus recuerdos en el álbum. El API lo limpia (solo letras, números, espacios y `. ' -`, máximo 24 caracteres) y lo
+  guarda dentro del nombre del archivo en R2 (hexadecimal de su UTF-8), sin base de datos. Los archivos sin nombre se ven igual
+  que antes. Cualquiera con el enlace del álbum puede verlo, así que no pidas apellidos ni datos de niños.
 - La URL de subida no puede limitar el tamaño del archivo; el API rechaza lo que el cliente declare mayor a 60 MB
   y limita las peticiones. Si quieres borrar todo después, elimina la carpeta `camifest/` del bucket.
 - Arte: los personajes de Bluey pertenecen a sus dueños. Se usan como arte descargado de la página oficial, para una

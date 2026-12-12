@@ -6,6 +6,18 @@ import { resolveApiBase } from './config.js';
 const base = resolveApiBase();
 const isMock = base === 'mock';
 
+/**
+ * Deja el nombre como lo acepta el API: solo letras, números, espacios y . ' -, máximo 24 caracteres.
+ * Devuelve '' si no queda nada útil.
+ */
+export function cleanName(raw) {
+  const s = String(raw ?? '').normalize('NFC')
+    .replace(/[^\p{L}\p{Nd}\s.'-]+/gu, '')
+    .replace(/\s+/g, ' ').trim()
+    .slice(0, 24).trim();
+  return /[\p{L}\p{Nd}]/u.test(s) ? s : '';
+}
+
 export const api = {
   enabled: false,
   albumEnabled: false,
@@ -28,16 +40,17 @@ export const api = {
   },
 
   /**
-   * Sube el archivo (y su miniatura). `onProgress(0..1)`. Devuelve { key }.
-   * Reintenta solo si hay mala señal.
+   * Sube el archivo (y su miniatura). `onProgress(0..1)`. `name` es opcional: quién tomó el recuerdo.
+   * Devuelve { key }. Reintenta solo si hay mala señal.
    */
-  async upload({ blob, thumbBlob, onProgress, signal }) {
+  async upload({ blob, thumbBlob, onProgress, signal, name }) {
     const contentType = (blob.type || 'application/octet-stream').split(';')[0];
-    if (isMock) return mockUpload({ blob, thumbBlob, onProgress });
+    const who = cleanName(name);
+    if (isMock) return mockUpload({ blob, thumbBlob, onProgress, name: who });
 
     const res = await fetchWithTimeout(`${base}/upload-url`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contentType, withThumb: !!thumbBlob, sizeBytes: blob.size }),
+      body: JSON.stringify({ contentType, withThumb: !!thumbBlob, sizeBytes: blob.size, ...(who ? { name: who } : {}) }),
       signal,
     }, 12000);
     if (!res.ok) throw new Error((await safeError(res)) || `El API respondió ${res.status}`);
@@ -104,13 +117,13 @@ function putWithProgress(url, blob, contentType, onProgress, signal) {
 // ───────── simulacro local (?api=mock) para probar sin R2 ─────────
 const mockItems = [];
 
-async function mockUpload({ blob, thumbBlob, onProgress }) {
+async function mockUpload({ blob, thumbBlob, onProgress, name }) {
   for (let i = 1; i <= 10; i++) { onProgress?.(i / 10); await new Promise((r) => setTimeout(r, 90)); }
   const url = URL.createObjectURL(blob);
   const thumbUrl = thumbBlob ? URL.createObjectURL(thumbBlob) : url;
   mockItems.unshift({
     key: `mock/${Date.now()}`, kind: blob.type.startsWith('video') ? 'video' : 'photo',
-    url, thumbUrl, takenAtUtc: new Date().toISOString(), sizeBytes: blob.size,
+    url, thumbUrl, takenAtUtc: new Date().toISOString(), sizeBytes: blob.size, name: name || null,
   });
   return { key: mockItems[0].key };
 }

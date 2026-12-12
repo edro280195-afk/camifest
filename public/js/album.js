@@ -143,7 +143,7 @@ function buildTile(item, delay) {
   el.dataset.key = item.key;
   el.style.setProperty('--tilt', tiltOf(item.key));
   el.style.animationDelay = `${delay}ms`;
-  el.setAttribute('aria-label', `${item.kind === 'video' ? 'Video' : 'Foto'} de la fiesta, ${timeAgo(item.takenAtUtc)}`);
+  el.setAttribute('aria-label', `${item.kind === 'video' ? 'Video' : 'Foto'} ${item.name ? `de ${item.name}` : 'de la fiesta'}, ${timeAgo(item.takenAtUtc)}`);
 
   const photo = document.createElement('span'); photo.className = 'tile-photo';
   const img = document.createElement('img');
@@ -156,8 +156,12 @@ function buildTile(item, delay) {
   photo.appendChild(fresh);
 
   const meta = document.createElement('span'); meta.className = 'tile-meta';
-  meta.innerHTML = '<span class="tile-time"></span>';
-  meta.firstChild.textContent = timeAgo(item.takenAtUtc);
+  if (item.name) {
+    const who = document.createElement('span'); who.className = 'tile-name'; who.textContent = item.name;
+    meta.appendChild(who);
+  }
+  const when = document.createElement('span'); when.className = 'tile-time'; when.textContent = timeAgo(item.takenAtUtc);
+  meta.appendChild(when);
 
   el.append(photo, meta);
   el.addEventListener('click', () => openLightbox(A.view.findIndex((i) => i.key === item.key)));
@@ -354,7 +358,7 @@ function openLightbox(i, dir = 0) {
 function updateCaption() {
   const item = A.view[A.index];
   if (!item) return;
-  const kind = item.kind === 'video' ? 'Video' : 'Foto';
+  const kind = (item.kind === 'video' ? 'Video' : 'Foto') + (item.name ? ` de ${item.name}` : '');
   const when = clock(item.takenAtUtc);
   $('#lb-caption').textContent = when ? `${kind} · ${when} · ${timeAgo(item.takenAtUtc)}` : kind;
 }

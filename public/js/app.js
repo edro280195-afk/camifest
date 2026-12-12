@@ -8,7 +8,7 @@ import { FRAMES, buildTheme, renderFrame, W as FW, H as FH } from './frames.js';
 import { Camera, permissionState } from './camera.js';
 import { capturePhoto, grabStill, composeCollage, startVideoRecording, pickVideoMime } from './capture.js';
 import { saveToDevice, shareFile, downloadBlob } from './share.js';
-import { api } from './api.js';
+import { api, cleanName } from './api.js';
 import { initAlbum, startAlbum, stopAlbum, rememberMine } from './album.js';
 
 const party = CONFIG.party;
@@ -162,12 +162,26 @@ function applyApiState() {
   $('#btn-album').hidden = !api.albumEnabled;
   $('#btn-to-album').hidden = !api.albumEnabled;
   $('#switch-album').hidden = !api.enabled;
+  $('#name-field').hidden = !api.enabled;
   $('#privacy-note').textContent = api.enabled
     ? 'Tus fotos y videos se guardan en el álbum privado de la fiesta. Antes de guardar cada uno puedes decidir si lo compartes o no.'
     : 'Tus fotos y videos se quedan solo en tu celular: nosotros no los guardamos.';
 }
 
+// Nombre opcional de quien toma las fotos: se recuerda en este celular y aparece junto a sus recuerdos en el álbum.
+const NAME_KEY = 'camifest.name';
+const guestName = () => cleanName($('#guest-name').value);
+
+function initGuestName() {
+  const input = $('#guest-name');
+  input.value = cleanName(localStorage.getItem(NAME_KEY));
+  input.addEventListener('input', () => localStorage.setItem(NAME_KEY, guestName()));
+  input.addEventListener('change', () => { input.value = guestName(); });
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') input.blur(); });
+}
+
 fillWelcome();
+initGuestName();
 applyApiState();
 api.init().then(applyApiState);
 initAlbum({ nick: party.nick, onOpenCamera: () => openCameraFlow() });
@@ -714,6 +728,8 @@ function showResult(res, kind) {
   box.appendChild(el);
 
   $('#chk-album').checked = localStorage.getItem('camifest.share') !== 'off';
+  const who = guestName();
+  $('#share-label').textContent = who ? `Compartir en el álbum como ${who}` : 'Compartir en el álbum de la fiesta';
   setUploadUI('idle');
   $('#save-hint').textContent = saveHint(kind);
 
@@ -750,7 +766,7 @@ async function startUpload() {
   const live = () => S.result === r;
   if (live()) setUploadUI('uploading', 0);
   try {
-    const { key } = await api.upload({ blob: r.blob, thumbBlob: r.thumbBlob, signal: ctrl.signal, onProgress: (p) => live() && setUploadUI('uploading', p) });
+    const { key } = await api.upload({ blob: r.blob, thumbBlob: r.thumbBlob, name: guestName(), signal: ctrl.signal, onProgress: (p) => live() && setUploadUI('uploading', p) });
     rememberMine(key);
     r.uploaded = true;
     if (live()) setUploadUI('done');
