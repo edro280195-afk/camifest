@@ -136,9 +136,9 @@ export const FRAMES = [
     },
   },
 
-  // ───────────── 5. ¡Bingo! (el juego) ─────────────
+  // ───────────── 5. Cami (fichas de colores con el apodo) ─────────────
   {
-    id: 'bingo', name: '¡Bingo!',
+    id: 'cami', name: 'Cami',
     draw(ctx, T) {
       const win = { x: 50, y: 214, w: 980, h: 950, r: 40 };
       windowFrame(ctx, W, H, win, '#27315F');
@@ -147,7 +147,9 @@ export const FRAMES = [
       ctx.strokeStyle = C.sun; ctx.lineWidth = 5; ctx.setLineDash([2, 16]); ctx.lineCap = 'round';
       rr(ctx, win.x - 22, win.y - 22, win.w + 44, win.h + 44, win.r + 16); ctx.stroke(); ctx.setLineDash([]);
       const cols = ['#FF5A5F', C.sun, C.sky, C.leaf, C.lilac];
-      'BINGO'.split('').forEach((ch, i) => letterTile(ctx, 190 + i * 175, 108, 140, cols[i], ch, (i % 2 ? 0.05 : -0.05)));
+      const letters = T.nick.toUpperCase().split('');
+      const gap = Math.min(185, 800 / Math.max(1, letters.length - 1)), tile = Math.min(150, gap - 25);
+      letters.forEach((ch, i) => letterTile(ctx, 540 + (i - (letters.length - 1) / 2) * gap, 108, tile, cols[i % cols.length], ch, (i % 2 ? 0.05 : -0.05)));
       bingoBall(ctx, 300, 1176, 50, '#FF5A5F', T.age);
       bingoBall(ctx, 780, 1176, 50, C.sky, T.day);
       bingoBall(ctx, 1000, 296, 50, C.leaf, T.month);

@@ -85,7 +85,7 @@
       <div class="age"><b id="age-n">1</b><small id="age-l">añito</small></div>
       <div class="content">
         <div class="kicker" id="kicker">Fiesta de</div>
-        <div class="tiles" id="tiles" aria-label="Bingo"></div>
+        <div class="tiles" id="tiles"></div>
         <h1 id="title">¡Camila<br><span>cumple 1 añito!</span></h1>
         <p class="sub">Escanea y tómate una foto <svg class="icon" aria-hidden="true"><use href="icons.svg#i-camera"/></svg></p>
         <div class="qr-card" id="qr-card">
@@ -114,7 +114,8 @@
     $('#age-n').textContent = party.age;
     $('#age-l').textContent = party.age === 1 ? 'añito' : 'años';
     const tileColors = ['#FF5A5F', '#FFB020', '#2FA8E0', '#3FB47A', '#9B7FE0'];
-    $('#tiles').innerHTML = party.theme.toUpperCase().split('').map((l, i) => `<i style="--c:${tileColors[i % tileColors.length]}">${l}</i>`).join('');
+    $('#tiles').setAttribute('aria-label', party.nick);
+    $('#tiles').innerHTML = party.nick.toUpperCase().split('').map((l, i) => `<i style="--c:${tileColors[i % tileColors.length]}">${l}</i>`).join('');
     $('#title').innerHTML = `¡${party.name}<br><span>cumple ${ageText(party.age)}!</span>`;
     document.title = `Tarjeta QR · Fiesta de ${party.name}`;
 

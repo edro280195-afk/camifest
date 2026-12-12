@@ -163,12 +163,12 @@ button { font-family: inherit; color: inherit; }
   padding: 4rem 1.2rem 1.4rem; text-align: center; max-width: 520px; margin: 0 auto;
 }
 
-.bingo-title { display: flex; flex-direction: column; align-items: center; gap: .15rem; }
+.name-title { display: flex; flex-direction: column; align-items: center; gap: .15rem; }
 .bt-small { font-weight: 700; letter-spacing: .14em; text-transform: uppercase; font-size: .86rem; color: var(--navy); background: rgba(255, 255, 255, .8); padding: .15rem .8rem; border-radius: 999px; }
-.bt-tiles { display: flex; gap: 7px; }
+.bt-tiles { display: flex; gap: 8px; }
 .bt-tiles i {
-  width: clamp(40px, 12vw, 52px); aspect-ratio: 1; border-radius: 28%; display: grid; place-items: center; font-style: normal; font-weight: 700;
-  font-size: clamp(1.7rem, 7vw, 2.3rem); color: #fff; background: var(--c); text-shadow: 0 2px 0 rgba(0, 0, 0, .16);
+  width: clamp(48px, 14.5vw, 64px); aspect-ratio: 1; border-radius: 28%; display: grid; place-items: center; font-style: normal; font-weight: 700;
+  font-size: clamp(2rem, 8.6vw, 2.9rem); color: #fff; background: var(--c); text-shadow: 0 2px 0 rgba(0, 0, 0, .16);
   box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .14), inset 0 4px 0 rgba(255, 255, 255, .3), 0 7px 12px rgba(40, 50, 100, .22);
   animation: tile-pop .7s cubic-bezier(.2, 1.5, .4, 1) both, tile-wave 3.2s ease-in-out infinite; animation-delay: calc(var(--i) * 90ms + .25s), calc(var(--i) * 180ms + 1.4s);
 }

@@ -15,7 +15,7 @@ const party = CONFIG.party;
 const params = new URLSearchParams(location.search);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PARTY_COLORS = ['#FF7A59', '#FFC93C', '#5BC0EB', '#7BD8A4', '#FF8FB1', '#B79CED', '#ffffff'];
-const BINGO_COLORS = ['#FF5A5F', '#FFB020', '#2FA8E0', '#3FB47A', '#9B7FE0'];
+const TILE_COLORS = ['#FF5A5F', '#FFB020', '#2FA8E0', '#3FB47A', '#9B7FE0'];
 
 function loadTimer() {
   const saved = localStorage.getItem('camifest.timer');
@@ -85,9 +85,9 @@ function buildFloaters() {
     { x: 61, w: 32, c: '#FF8FB1', t: 22, d: -7 }, { x: 78, w: 46, c: '#7BD8A4', t: 26, d: -13 }, { x: 91, w: 30, c: '#B79CED', t: 21, d: -19 },
   ];
   const balls = [
-    { l: 'B', x: 3, y: 30, s: 40, c: '#FF5A5F', cd: '#C23B40', t: 5.2, d: 0 }, { l: 'I', x: 84, y: 25, s: 36, c: '#FFB020', cd: '#B87400', t: 4.6, d: -1.3 },
-    { l: 'N', x: 8, y: 58, s: 34, c: '#2FA8E0', cd: '#1B78A8', t: 5.8, d: -2.2 }, { l: 'G', x: 86, y: 52, s: 42, c: '#3FB47A', cd: '#267A52', t: 5, d: -0.7 },
-    { l: 'O', x: 74, y: 70, s: 30, c: '#9B7FE0', cd: '#6A4FB0', t: 6.1, d: -3 },
+    { l: '7', x: 3, y: 30, s: 40, c: '#FF5A5F', cd: '#C23B40', t: 5.2, d: 0 }, { l: '22', x: 84, y: 25, s: 36, c: '#FFB020', cd: '#B87400', t: 4.6, d: -1.3 },
+    { l: '38', x: 8, y: 58, s: 34, c: '#2FA8E0', cd: '#1B78A8', t: 5.8, d: -2.2 }, { l: '51', x: 86, y: 52, s: 42, c: '#3FB47A', cd: '#267A52', t: 5, d: -0.7 },
+    { l: '66', x: 74, y: 70, s: 30, c: '#9B7FE0', cd: '#6A4FB0', t: 6.1, d: -3 },
   ];
   const stars = [[14, 12], [30, 8], [52, 14], [70, 9], [90, 14], [18, 44], [80, 40], [50, 4]];
   const parts = [];
@@ -117,8 +117,9 @@ function fillWelcome() {
     title.append(w, ' ');
   });
 
-  // letras B-I-N-G-O
-  $('#bingo-tiles').innerHTML = 'BINGO'.split('').map((l, k) => `<i style="--c:${BINGO_COLORS[k]};--i:${k}">${l}</i>`).join('');
+  // fichas con el apodo: C-A-M-I
+  $('#name-title').setAttribute('aria-label', `Fiesta de ${party.nick}`);
+  $('#name-tiles').innerHTML = party.nick.toUpperCase().split('').map((l, k) => `<i style="--c:${TILE_COLORS[k % TILE_COLORS.length]};--i:${k}">${l}</i>`).join('');
 
   $('#hero-age').textContent = party.age;
   $('#hero-age-label').textContent = party.age === 1 ? 'añito' : 'años';
