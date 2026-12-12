@@ -229,30 +229,52 @@
   <!-- ═════════ ÁLBUM ═════════ -->
   <section id="screen-album" class="screen" aria-label="Álbum de la fiesta">
     <header class="album-head">
-      <button class="round solid" id="btn-album-back" type="button" aria-label="Volver"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-arrow-left"/></svg></button>
-      <div class="album-title"><h2 id="album-title">Álbum de la fiesta</h2><small id="album-count"></small></div>
-      <button class="round solid" id="btn-album-refresh" type="button" aria-label="Actualizar"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-refresh-cw"/></svg></button>
+      <div class="album-bar">
+        <button class="round solid" id="btn-album-back" type="button" aria-label="Volver"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-arrow-left"/></svg></button>
+        <div class="album-title"><h2 id="album-title">Álbum de la fiesta</h2><small id="album-count"></small></div>
+        <button class="round solid" id="btn-album-refresh" type="button" aria-label="Actualizar"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-refresh-cw"/></svg></button>
+      </div>
+      <div class="album-filters" id="album-filters" role="group" aria-label="Filtrar recuerdos" hidden>
+        <button class="filter is-on" type="button" data-filter="all" aria-pressed="true">Todo <b id="cnt-all">0</b></button>
+        <button class="filter" type="button" data-filter="photo" aria-pressed="false">Fotos <b id="cnt-photo">0</b></button>
+        <button class="filter" type="button" data-filter="video" aria-pressed="false">Videos <b id="cnt-video">0</b></button>
+        <button class="filter" type="button" data-filter="mine" id="filter-mine" aria-pressed="false" hidden>Mías <b id="cnt-mine">0</b></button>
+      </div>
     </header>
+
+    <button class="album-new" id="album-new" type="button" hidden><svg class="icon" aria-hidden="true"><use href="icons.svg#i-chevron-up"/></svg><span>1 nueva</span></button>
+
     <div id="album-grid" class="album-grid"></div>
+    <p id="album-note" class="album-note" hidden></p>
+
     <div id="album-empty" class="album-empty" hidden>
-      <div class="big"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-images"/></svg></div>
+      <img class="album-mascot" src="characters/personaje-1.png" alt="" width="150" height="150">
       <p>Todavía no hay recuerdos.<br><b>¡Sé el primero en tomarse una foto!</b></p>
       <button class="btn btn-primary" id="btn-album-camera" type="button"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-camera"/></svg><span>Abrir la cámara</span></button>
     </div>
     <div id="album-error" class="album-empty" hidden>
-      <div class="big"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-wifi-off"/></svg></div>
-      <p>No pudimos cargar el álbum.<br>Revisa tu conexión e inténtalo otra vez.</p>
+      <img class="album-mascot" src="characters/personaje-2.png" alt="" width="150" height="150">
+      <p>No pudimos cargar el álbum.<br><b>Revisa tu conexión e inténtalo otra vez.</b></p>
       <button class="btn btn-soft" id="btn-album-retry" type="button"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-refresh-cw"/></svg><span>Reintentar</span></button>
     </div>
 
-    <div id="lightbox" class="lightbox" hidden>
-      <div class="lb-media" id="lb-media"></div>
-      <button class="round solid lb-close" id="lb-close" type="button" aria-label="Cerrar"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button>
-      <button class="round solid lb-nav lb-prev" id="lb-prev" type="button" aria-label="Anterior"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-chevron-left"/></svg></button>
-      <button class="round solid lb-nav lb-next" id="lb-next" type="button" aria-label="Siguiente"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-chevron-right"/></svg></button>
-      <div class="lb-actions">
-        <button class="btn btn-primary" id="lb-save" type="button"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-download"/></svg><span>Guardar</span></button>
-        <button class="btn btn-soft" id="lb-share" type="button"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-share-2"/></svg><span>Compartir</span></button>
+    <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Visor de recuerdos" hidden>
+      <div class="lb-top">
+        <button class="round solid" id="lb-close" type="button" aria-label="Cerrar"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button>
+        <div class="lb-count" id="lb-count"></div>
+        <span class="lb-spacer" aria-hidden="true"></span>
+      </div>
+      <div class="lb-stage" id="lb-stage">
+        <div class="lb-media" id="lb-media"></div>
+        <button class="round solid lb-nav lb-prev" id="lb-prev" type="button" aria-label="Anterior"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-chevron-left"/></svg></button>
+        <button class="round solid lb-nav lb-next" id="lb-next" type="button" aria-label="Siguiente"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-chevron-right"/></svg></button>
+      </div>
+      <div class="lb-foot">
+        <div class="lb-caption" id="lb-caption"></div>
+        <div class="lb-actions">
+          <button class="btn btn-primary" id="lb-save" type="button"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-download"/></svg><span>Guardar</span></button>
+          <button class="btn btn-soft" id="lb-share" type="button"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-share-2"/></svg><span>Compartir</span></button>
+        </div>
       </div>
     </div>
   </section>

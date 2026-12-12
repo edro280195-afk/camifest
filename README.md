@@ -33,7 +33,8 @@ Página publicada: https://camifest.vercel.app/ · API: https://regibazarapi.onr
 - 9 marcos con 2 a 4 personajes cada uno, 13 frases y una frase propia, más la opción **Sin marco** al final.
 - Al usar una foto de la galería se abre el cajón de marcos con el aviso «Elige el marco para tu foto», para que
   nadie se quede con el marco que había elegido antes sin darse cuenta.
-- Guardar en el celular, compartir y álbum de la fiesta.
+- Guardar en el celular, compartir y álbum de la fiesta (polaroids con filtros Todo / Fotos / Videos / Mías, aviso de fotos nuevas y visor con gestos).
+- Toda la página usa la fuente Blue Custard (licencia libre OFL) con los acentos del español agregados; ver `public/vendor/LICENCIAS.txt` y `tools/`.
 - Sin emojis: todos los íconos son SVG (Lucide, ver `public/vendor/LICENCIAS.txt`).
 
 ---

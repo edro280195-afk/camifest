@@ -7,7 +7,7 @@ export const PALETTE = {
   lilac: '#B79CED', navy: '#27315F', brown: '#7A4A2B', ink: '#3B2A25', white: '#FFFFFF',
 };
 
-export const FONT_STACK = '"Fredoka", "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif';
+export const FONT_STACK = '"Blue Custard", "Fredoka", "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif';
 export const font = (px, weight = 700) => `${weight} ${Math.round(px)}px ${FONT_STACK}`;
 
 // ───────────────────────── utilidades ─────────────────────────
@@ -530,11 +530,10 @@ export function place(ctx, member, x, y, h, opts) {
 
 // ───────────────────────── rótulo estilo Bluey ─────────────────────────
 // Letras gordas y redonditas, como los títulos de la serie, con el naranja de Bingo, sobre una nube.
-// Blue Custard es la fuente principal (hecha como homenaje a la de la serie); no trae letras con acento ni ¡ ¿,
-// así que Grandstander las completa si hacen falta.
+// Blue Custard es la fuente de toda la página (hecha como homenaje a la de la serie).
 
 export const WORD_FAMILY = 'Blue Custard';
-export const WORD_STACK = `"${WORD_FAMILY}", "Grandstander", "Fredoka", "Arial Rounded MT Bold", system-ui, sans-serif`;
+export const WORD_STACK = FONT_STACK;
 export const wordFont = (px, weight = 900) => `${weight} ${Math.round(px)}px ${WORD_STACK}`;
 export const BINGO_PALETTE = { orange: '#FB971A', deep: '#D9760A', light: '#FFB752', ink: '#5A5A87' };
 

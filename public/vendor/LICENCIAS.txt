@@ -13,16 +13,15 @@ Librerías de terceros incluidas en esta carpeta y en public/
    https://github.com/kazuhikoarase/qrcode-generator
 
 4) Fredoka (fonts/). Licencia SIL Open Font License 1.1: ver fonts/FREDOKA-OFL-LICENSE.txt
+   Solo se usa de respaldo para los símbolos que Blue Custard no trae.
 
-5) Grandstander (fonts/grandstander-latin-900-normal.woff2). Copyright 2020 The Grandstander Project Authors.
-   Licencia SIL Open Font License 1.1: ver fonts/GRANDSTANDER-OFL-LICENSE.txt
-   https://github.com/Etcetera-Type-Co/Grandstander
-   Solo se usa de respaldo para las letras con acento que Blue Custard no trae.
-
-6) Blue Custard v1.01 (fonts/Blue_Custard_v1.01.otf). Copyright (c) 2022, TG (rockcake).
+5) Blue Custard (fonts/blue-custard-es.woff2). Copyright (c) 2022, TG (rockcake).
    Licencia SIL Open Font License 1.1: ver fonts/BLUE-CUSTARD-OFL-LICENSE.txt
    https://fontmeme.com/fonts/blue-custard-font/
-   Es la fuente del rótulo "Fiesta de Cami". La hizo su autor como homenaje a los títulos de Bluey.
+   Es la letra de toda la página. La hizo su autor como homenaje a los títulos de Bluey.
+   La versión de esta carpeta está MODIFICADA: se le agregaron los acentos del español (á í ó ú ü ñ y las
+   mayúsculas con acento) y los signos · y ×, armados con los acentos que la propia fuente ya traía.
+   El original (v1.01) y el script que la extiende están en tools/.
 
 Permiso ISC: se concede permiso para usar, copiar, modificar y distribuir este software con cualquier
 fin, con o sin cargo, siempre que se conserve el aviso de derechos de autor y este aviso de permiso.

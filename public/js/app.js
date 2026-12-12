@@ -9,7 +9,7 @@ import { Camera, permissionState } from './camera.js';
 import { capturePhoto, grabStill, composeCollage, startVideoRecording, pickVideoMime } from './capture.js';
 import { saveToDevice, shareFile, downloadBlob } from './share.js';
 import { api } from './api.js';
-import { initAlbum, startAlbum, stopAlbum } from './album.js';
+import { initAlbum, startAlbum, stopAlbum, rememberMine } from './album.js';
 
 const party = CONFIG.party;
 const params = new URLSearchParams(location.search);
@@ -52,7 +52,7 @@ cam.demo = S.demo;
 
 const ready = (async () => {
   try {
-    await Promise.all([document.fonts.load('700 48px Fredoka'), document.fonts.load('500 24px Fredoka'), document.fonts.load(`900 48px ${WORD_FAMILY}`)]);
+    await document.fonts.load(`700 48px "${WORD_FAMILY}"`);
   } catch { /* usa la fuente de respaldo */ }
   await loadMascots();
   buildPhraseSheet();
@@ -750,7 +750,8 @@ async function startUpload() {
   const live = () => S.result === r;
   if (live()) setUploadUI('uploading', 0);
   try {
-    await api.upload({ blob: r.blob, thumbBlob: r.thumbBlob, signal: ctrl.signal, onProgress: (p) => live() && setUploadUI('uploading', p) });
+    const { key } = await api.upload({ blob: r.blob, thumbBlob: r.thumbBlob, signal: ctrl.signal, onProgress: (p) => live() && setUploadUI('uploading', p) });
+    rememberMine(key);
     r.uploaded = true;
     if (live()) setUploadUI('done');
   } catch (e) {

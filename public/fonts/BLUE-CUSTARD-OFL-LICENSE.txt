@@ -1,5 +1,8 @@
 Blue Custard v1.01 - Copyright (c) 2022, TG (rockcake)
 
+Nota: blue-custard-es.woff2 es una version modificada de esta fuente (se agregaron acentos del espanol,
+armados con los acentos de la propia fuente). La licencia de abajo aplica igual a esa version.
+
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 http://scripts.sil.org/OFL
