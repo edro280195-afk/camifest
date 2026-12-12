@@ -250,6 +250,13 @@ function layoutStage() {
 new ResizeObserver(layoutStage).observe($('#stage-wrap'));
 window.addEventListener('orientationchange', () => setTimeout(layoutStage, 250));
 
+// En horizontal el marco (vertical) solo aprovecha una franja de la cámara: se avisa para que lo volteen.
+const landscapePhone = matchMedia('(orientation: landscape) and (max-height: 560px)');
+function hintLandscape() {
+  if (S.screen === 'camera' && landscapePhone.matches) toast('Usa el celular en vertical para que quepa más gente en la foto.', 4500);
+}
+landscapePhone.addEventListener('change', () => setTimeout(hintLandscape, 350));
+
 let camToken = 0;
 
 async function enterCamera() {
@@ -270,6 +277,7 @@ async function enterCamera() {
     S.zoom = 1;
     applyCamUI();
     lockScreen();
+    hintLandscape();
   } catch (e) {
     if (token !== camToken) return;
     console.warn('[camifest] cámara:', e);

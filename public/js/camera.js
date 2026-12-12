@@ -59,9 +59,19 @@ export class Camera {
       stream = demo.stream; this._demoStop = demo.stop;
       this.mirror = false; this.canFlip = false; this.facing = 'user'; this.hw = null; this.ultraId = null;
     } else {
-      const video = { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } };
+      // Se pide 4:3, que es el formato real del sensor de casi todos los celulares (y casi el de nuestro marco, 3:4).
+      // Pedir 16:9 hacía que la cámara recortara la imagen: se veía "con zoom" y cabía menos gente en la foto.
+      const video = { width: { ideal: 1920 }, height: { ideal: 1440 }, frameRate: { ideal: 30 } };
       if (deviceId) video.deviceId = { exact: deviceId }; else video.facingMode = { ideal: facing };
       stream = await this._acquire(video);
+      if (isLowRes(stream)) {
+        // Algunos equipos solo ofrecen el 4:3 en baja resolución (640×480): ahí es mejor HD en 16:9.
+        try {
+          const hd = await this._acquire({ ...video, height: { ideal: 1080 } });
+          stream.getTracks().forEach((t) => t.stop());
+          stream = hd;
+        } catch { /* nos quedamos con lo que abrió la primera vez */ }
+      }
       const settings = stream.getVideoTracks()[0]?.getSettings?.() ?? {};
       // Webcams de compu no reportan facingMode: se tratan como selfie (espejo).
       this.facing = settings.facingMode || (facing === 'environment' && /Android|iPhone|iPad/i.test(navigator.userAgent) ? 'environment' : 'user');
@@ -166,6 +176,12 @@ export class Camera {
     this.audioStream?.getTracks().forEach((t) => t.stop());
     this.audioStream = null;
   }
+}
+
+/** ¿La cámara abrió en una resolución muy baja? (el lado corto no llega a 720 px) */
+function isLowRes(stream) {
+  const s = stream.getVideoTracks()[0]?.getSettings?.() ?? {};
+  return !!(s.width && s.height) && Math.min(s.width, s.height) < 720;
 }
 
 function waitForVideoSize(video) {
