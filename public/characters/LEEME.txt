@@ -1,0 +1,19 @@
+PERSONAJES PROPIOS (OPCIONAL)
+=============================
+
+Los marcos traen 4 mascotas originales dibujadas por código (perritos con gorro de fiesta).
+Si quieres reemplazarlas por tus propias imágenes, copia aquí hasta 4 archivos PNG con fondo
+transparente con estos nombres exactos:
+
+  personaje-1.png   → reemplaza a la perrita cumpleañera (la principal; sale en 4 marcos)
+  personaje-2.png   → reemplaza al perrito café (sale en 2 marcos)
+  personaje-3.png   → reemplaza a la perrita crema (sale en 3 marcos)
+  personaje-4.png   → reemplaza al perrito blanco con mancha (sale en 1 marco)
+
+Reglas:
+  - Solo PNG con fondo transparente, de pie y de frente. Con ~600 px de alto sobra.
+  - Si un archivo no existe, se usa la mascota original en ese lugar.
+  - No hace falta tocar código: al volver a subir la carpeta "public" a Cloudflare, aparecen solos.
+  - Usa solo imágenes que tengas derecho a usar (por ejemplo, arte descargado de la página
+    oficial de la serie para uso personal en una fiesta privada, o fotos/ilustraciones tuyas).
+    Si publicas la página, el uso y los derechos de esas imágenes son tu responsabilidad.
