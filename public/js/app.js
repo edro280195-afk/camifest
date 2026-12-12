@@ -3,7 +3,7 @@
 import confetti from '../vendor/confetti.module.js';
 import { CONFIG, fillPhrase, ageText } from './config.js';
 import { $, $$, sleep, sleepUntil, toast, haptic, beep, shutterSound, tadaSound, sound, stamp, formatClock, isIOS, setIcon } from './util.js';
-import { loadMascots, loadCustomStickers } from './art.js';
+import { loadMascots, loadCustomStickers, renderWordmark, WORD_FAMILY } from './art.js';
 import { FRAMES, buildTheme, renderFrame, W as FW, H as FH } from './frames.js';
 import { Camera, permissionState } from './camera.js';
 import { capturePhoto, grabStill, composeCollage, startVideoRecording, pickVideoMime } from './capture.js';
@@ -15,7 +15,6 @@ const party = CONFIG.party;
 const params = new URLSearchParams(location.search);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PARTY_COLORS = ['#FF7A59', '#FFC93C', '#5BC0EB', '#7BD8A4', '#FF8FB1', '#B79CED', '#ffffff'];
-const TILE_COLORS = ['#FF5A5F', '#FFB020', '#2FA8E0', '#3FB47A', '#9B7FE0'];
 
 function loadTimer() {
   const saved = localStorage.getItem('camifest.timer');
@@ -52,7 +51,9 @@ cam.demo = S.demo;
 // ───────────────────────── arranque ─────────────────────────
 
 const ready = (async () => {
-  try { await document.fonts.load('700 48px Fredoka'); await document.fonts.load('500 24px Fredoka'); } catch { /* usa la fuente de respaldo */ }
+  try {
+    await Promise.all([document.fonts.load('700 48px Fredoka'), document.fonts.load('500 24px Fredoka'), document.fonts.load(`900 48px ${WORD_FAMILY}`)]);
+  } catch { /* usa la fuente de respaldo */ }
   await loadMascots();
   buildPhraseSheet();
   refreshOverlay();
@@ -92,6 +93,17 @@ function buildFloaters() {
   box.innerHTML = parts.join('');
 }
 
+/** Rótulo "Fiesta de Cami" con las letras al estilo de los títulos de Bluey (dibujado en canvas). */
+async function buildWordmark() {
+  const title = $('#name-title');
+  try { await Promise.race([document.fonts.load(`900 100px ${WORD_FAMILY}`), sleep(2500)]); } catch { /* usa la fuente de respaldo */ }
+  const canvas = renderWordmark({ text: party.nick.toUpperCase(), eyebrow: 'Fiesta de' });
+  canvas.className = 'wordmark';
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', `Fiesta de ${party.nick}`);
+  title.replaceChildren(canvas);
+}
+
 function fillWelcome() {
   // título: cada letra entra rebotando
   const text = `¡${party.name} cumple ${ageText(party.age)}!`;
@@ -112,9 +124,7 @@ function fillWelcome() {
     title.append(w, ' ');
   });
 
-  // fichas con el apodo: C-A-M-I
-  $('#name-title').setAttribute('aria-label', `Fiesta de ${party.nick}`);
-  $('#name-tiles').innerHTML = party.nick.toUpperCase().split('').map((l, k) => `<i style="--c:${TILE_COLORS[k % TILE_COLORS.length]};--i:${k}">${l}</i>`).join('');
+  buildWordmark();
 
   $('#hero-age').textContent = party.age;
   $('#hero-age-label').textContent = party.age === 1 ? 'añito' : 'años';

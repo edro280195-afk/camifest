@@ -7,7 +7,7 @@
 
 import {
   PALETTE as C, font, rr, windowFrame, scallop, star, sparkle, heart, paw, bone, flower, cloud,
-  ladybug, butterfly, balloon, bunting, ribbon, drawLabel, letterTile, ageBadge, confetti, dots,
+  ladybug, butterfly, balloon, bunting, ribbon, drawLabel, drawWordmark, ageBadge, confetti, dots,
   castFor, place,
 } from './art.js';
 
@@ -146,10 +146,7 @@ export const FRAMES = [
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 10; rr(ctx, win.x, win.y, win.w, win.h, win.r); ctx.stroke();
       ctx.strokeStyle = C.sun; ctx.lineWidth = 5; ctx.setLineDash([2, 16]); ctx.lineCap = 'round';
       rr(ctx, win.x - 22, win.y - 22, win.w + 44, win.h + 44, win.r + 16); ctx.stroke(); ctx.setLineDash([]);
-      const cols = ['#FF5A5F', C.sun, C.sky, C.leaf, C.lilac];
-      const letters = T.nick.toUpperCase().split('');
-      const gap = Math.min(185, 800 / Math.max(1, letters.length - 1)), tile = Math.min(150, gap - 25);
-      letters.forEach((ch, i) => letterTile(ctx, 540 + (i - (letters.length - 1) / 2) * gap, 108, tile, cols[i % cols.length], ch, (i % 2 ? 0.05 : -0.05)));
+      drawWordmark(ctx, { text: T.nick.toUpperCase(), cx: W / 2, cy: 116, size: 190 });
       ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 8;
       ctx.fillStyle = '#fff'; rr(ctx, 250, 1218, 580, 150, 30); ctx.fill(); ctx.restore();
       ctx.strokeStyle = C.sun; ctx.lineWidth = 10; rr(ctx, 264, 1232, 552, 122, 22); ctx.stroke();

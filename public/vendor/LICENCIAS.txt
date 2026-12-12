@@ -14,6 +14,16 @@ Librerías de terceros incluidas en esta carpeta y en public/
 
 4) Fredoka (fonts/). Licencia SIL Open Font License 1.1: ver fonts/FREDOKA-OFL-LICENSE.txt
 
+5) Grandstander (fonts/grandstander-latin-900-normal.woff2). Copyright 2020 The Grandstander Project Authors.
+   Licencia SIL Open Font License 1.1: ver fonts/GRANDSTANDER-OFL-LICENSE.txt
+   https://github.com/Etcetera-Type-Co/Grandstander
+   Solo se usa de respaldo para las letras con acento que Heyam no trae.
+
+6) Heyam (fonts/Heyam.ttf). Copyright (c) fgstudios 2023, todos los derechos reservados (dato del propio archivo).
+   La descargó la persona que organiza la fiesta desde https://www.fontbolt.com/font/bluey-font/ para el
+   rótulo "Fiesta de Cami". No incluye una licencia de redistribución: si algún día se publica este proyecto
+   más allá de la fiesta, hay que pedirle permiso al autor o cambiar la fuente.
+
 Permiso ISC: se concede permiso para usar, copiar, modificar y distribuir este software con cualquier
 fin, con o sin cargo, siempre que se conserve el aviso de derechos de autor y este aviso de permiso.
 EL SOFTWARE SE ENTREGA "TAL CUAL", SIN GARANTÍA DE NINGÚN TIPO.
