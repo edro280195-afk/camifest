@@ -34,6 +34,7 @@ const S = {
   zoom: 1,
   zooming: false,
   still: null,          // imagen de la galería (en vez de la cámara)
+  stillPicked: false,   // con una foto de galería, ¿ya eligieron marco?
   busy: false,
   cancelled: false,
   recording: null,
@@ -84,15 +85,9 @@ function buildFloaters() {
     { x: 5, w: 44, c: '#FF7A59', t: 19, d: -3 }, { x: 21, w: 34, c: '#5BC0EB', t: 24, d: -10 }, { x: 40, w: 28, c: '#FFC93C', t: 28, d: -16 },
     { x: 61, w: 32, c: '#FF8FB1', t: 22, d: -7 }, { x: 78, w: 46, c: '#7BD8A4', t: 26, d: -13 }, { x: 91, w: 30, c: '#B79CED', t: 21, d: -19 },
   ];
-  const balls = [
-    { l: '7', x: 3, y: 30, s: 40, c: '#FF5A5F', cd: '#C23B40', t: 5.2, d: 0 }, { l: '22', x: 84, y: 25, s: 36, c: '#FFB020', cd: '#B87400', t: 4.6, d: -1.3 },
-    { l: '38', x: 8, y: 58, s: 34, c: '#2FA8E0', cd: '#1B78A8', t: 5.8, d: -2.2 }, { l: '51', x: 86, y: 52, s: 42, c: '#3FB47A', cd: '#267A52', t: 5, d: -0.7 },
-    { l: '66', x: 74, y: 70, s: 30, c: '#9B7FE0', cd: '#6A4FB0', t: 6.1, d: -3 },
-  ];
   const stars = [[14, 12], [30, 8], [52, 14], [70, 9], [90, 14], [18, 44], [80, 40], [50, 4]];
   const parts = [];
   balloons.forEach((b) => parts.push(`<i class="balloon" style="--x:${b.x}%;--w:${b.w}px;--c:${b.c};--t:${b.t}s;--d:${b.d}s"></i>`));
-  balls.forEach((b) => parts.push(`<i class="ball" style="--x:${b.x}%;--y:${b.y}%;--s:${b.s}px;--c:${b.c};--cd:${b.cd};--t:${b.t}s;--d:${b.d}s">${b.l}</i>`));
   stars.forEach(([x, y], i) => parts.push(`<i class="twinkle" style="--x:${x}%;--y:${y}%;--s:${12 + (i % 3) * 5}px;--c:${i % 2 ? '#fff' : '#FFE08A'};--t:${2.6 + (i % 4) * 0.5}s;--d:${-i * 0.6}s"></i>`));
   box.innerHTML = parts.join('');
 }
@@ -262,6 +257,7 @@ async function enterCamera() {
 
 function leaveCamera() {
   camToken++;
+  $('#still-hint').hidden = true;
   cancelSequence();
   closePanels();
   if (S.recording) { S.recording.cancel(); S.recording = null; setRecordingUI(false); }
@@ -390,6 +386,20 @@ function drawPlaceholder(ctx, w, h) {
   ctx.beginPath(); ctx.ellipse(w / 2, h * 0.8, w * 0.3, h * 0.2, 0, 0, Math.PI * 2); ctx.fill();
 }
 
+/** Miniatura de "Sin marco": recuadro punteado con un círculo tachado. */
+function drawNoFrameMark(ctx, w, h) {
+  ctx.save();
+  ctx.strokeStyle = 'rgba(39, 49, 95, .55)'; ctx.lineWidth = 4; ctx.setLineDash([9, 8]); ctx.lineCap = 'round';
+  ctx.strokeRect(12, 12, w - 24, h - 24);
+  ctx.setLineDash([]);
+  const cx = w / 2, cy = h / 2, r = 24;
+  ctx.fillStyle = 'rgba(255, 255, 255, .9)'; ctx.beginPath(); ctx.arc(cx, cy, r + 7, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#27315F'; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx - r * 0.7, cy + r * 0.7); ctx.lineTo(cx + r * 0.7, cy - r * 0.7); ctx.stroke();
+  ctx.restore();
+}
+
 let stripBuilt = false;
 
 function buildFrameStrip() {
@@ -402,7 +412,8 @@ function buildFrameStrip() {
     const c = document.createElement('canvas'); c.width = 124; c.height = 164;
     const ctx = c.getContext('2d');
     drawPlaceholder(ctx, 124, 164);
-    ctx.drawImage(renderFrame(frame, buildTheme(party, party.nick), 372), 0, 0, 124, 164);
+    if (frame.bare) drawNoFrameMark(ctx, 124, 164);
+    else ctx.drawImage(renderFrame(frame, buildTheme(party, party.nick), 372), 0, 0, 124, 164);
     const label = document.createElement('span'); label.textContent = frame.name;
     btn.append(c, label);
     btn.addEventListener('click', () => { selectFrame(i); scheduleDrawerClose(); });
@@ -418,7 +429,8 @@ function markFrame() {
 function selectFrame(i, { announce = false } = {}) {
   S.frameIndex = i;
   localStorage.setItem('camifest.frame', String(i));
-  markFrame(); refreshOverlay(); haptic(10);
+  markFrame(); refreshOverlay(); syncPhraseButton(); haptic(10);
+  if (S.still) { S.stillPicked = true; $('#still-hint').hidden = true; }
   $$('.frame-btn')[i]?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
   if (announce) showFrameName(FRAMES[i].name);
 }
@@ -433,7 +445,11 @@ function showFrameName(name) {
 
 function nextFrame(dir) {
   selectFrame((S.frameIndex + dir + FRAMES.length) % FRAMES.length, { announce: true });
+  if (drawerOpen()) scheduleDrawerClose();
 }
+
+/** "Sin marco" no dibuja la frase, así que el botón Frase se apaga. */
+function syncPhraseButton() { $('#btn-phrase').disabled = !!FRAMES[S.frameIndex]?.bare; }
 
 // cajón de marcos (se esconde para que la cámara se vea más grande)
 let drawerTimer;
@@ -453,6 +469,7 @@ function toggleFrames(force) {
 }
 function scheduleDrawerClose(ms = 3500) {
   clearTimeout(drawerTimer);
+  if (S.still && !S.stillPicked) return; // con una foto de galería, el cajón espera a que elijan marco
   drawerTimer = setTimeout(() => toggleFrames(false), ms);
 }
 
@@ -544,6 +561,7 @@ function updateModeUI() {
   setIcon($('#btn-gallery'), inStill ? 'camera' : 'image-plus');
   $('#btn-gallery').setAttribute('aria-label', inStill ? 'Volver a la cámara' : 'Usar una foto de mi galería');
   $('#zoom-pill').hidden = inStill;
+  syncPhraseButton();
 }
 
 // ───────────────────────── disparo ─────────────────────────
@@ -617,7 +635,7 @@ async function onShutter() {
         setShots(i + 1);
         if (i < CONFIG.collageShots - 1) await sleep(700);
       }
-      showResult(await composeCollage({ stills, overlay }), 'photo');
+      showResult(await composeCollage({ stills, overlay, bare: !!FRAMES[S.frameIndex].bare }), 'photo');
     } else if (S.mode === 'video') {
       if (!(await runCountdown(S.timer))) return;
       await startVideo();
@@ -759,10 +777,14 @@ function showStill() {
   video.hidden = true; $('#still').hidden = false;
   $('#btn-flip').classList.add('is-ghost');
   updateModeUI();
+  // Con una foto de la galería se abre el cajón de marcos para que elijan uno a propósito (y no se queden con el de antes).
+  S.stillPicked = false;
+  $('#still-hint').hidden = false;
+  toggleFrames(true);
 }
 
 async function leaveStill() {
-  S.still = null; clearStillUrl();
+  S.still = null; S.stillPicked = false; $('#still-hint').hidden = true; clearStillUrl();
   $('#still').hidden = true; video.hidden = false;
   updateModeUI();
   await enterCamera();

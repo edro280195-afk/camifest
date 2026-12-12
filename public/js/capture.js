@@ -43,11 +43,11 @@ export function grabStill({ source, mirror, zoom = 1, w = PHOTO_W / 2, h = PHOTO
 }
 
 /** Junta 4 fotos en una cuadrícula 2×2 y les pone el marco encima. */
-export async function composeCollage({ stills, overlay }) {
+export async function composeCollage({ stills, overlay, bare = false }) {
   const canvas = newCanvas(PHOTO_W, PHOTO_H);
   const ctx = canvas.getContext('2d', { alpha: false });
   ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, PHOTO_W, PHOTO_H);
-  const gap = 14, margin = 70, cw = (PHOTO_W - margin * 2 - gap) / 2, ch = (PHOTO_H - margin * 2 - gap) / 2;
+  const gap = bare ? 12 : 14, margin = bare ? 24 : 70, cw = (PHOTO_W - margin * 2 - gap) / 2, ch = (PHOTO_H - margin * 2 - gap) / 2;
   stills.slice(0, 4).forEach((still, i) => {
     const x = margin + (i % 2) * (cw + gap), y = margin + Math.floor(i / 2) * (ch + gap);
     ctx.save(); ctx.beginPath(); ctx.rect(x, y, cw, ch); ctx.clip();

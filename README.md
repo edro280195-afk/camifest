@@ -30,7 +30,9 @@ Página publicada: https://camifest.vercel.app/ · API: https://regibazarapi.onr
 - **Temporizador**: Desactivado, 3 s o 5 s. En el collage cada una de las 4 fotos espera el tiempo completo.
   Con el temporizador desactivado, la primera foto sale al instante y las demás con una pausa de 2 s.
 - Foto, video (hasta 20 s, con sonido) y collage de 4 fotos; opción de usar una foto de la galería.
-- 9 marcos con 2 a 4 personajes cada uno, 13 frases y una frase propia.
+- 9 marcos con 2 a 4 personajes cada uno, 13 frases y una frase propia, más la opción **Sin marco** al final.
+- Al usar una foto de la galería se abre el cajón de marcos con el aviso «Elige el marco para tu foto», para que
+  nadie se quede con el marco que había elegido antes sin darse cuenta.
 - Guardar en el celular, compartir y álbum de la fiesta.
 - Sin emojis: todos los íconos son SVG (Lucide, ver `public/vendor/LICENCIAS.txt`).
 

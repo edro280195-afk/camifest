@@ -7,7 +7,7 @@
 
 import {
   PALETTE as C, font, rr, windowFrame, scallop, star, sparkle, heart, paw, bone, flower, cloud,
-  ladybug, butterfly, balloon, bunting, ribbon, drawLabel, bingoBall, letterTile, ageBadge, confetti, dots,
+  ladybug, butterfly, balloon, bunting, ribbon, drawLabel, letterTile, ageBadge, confetti, dots,
   castFor, place,
 } from './art.js';
 
@@ -28,7 +28,7 @@ export const FRAMES = [
       bunting(ctx, -20, 26, W + 20, 26, 9, [C.coral, C.sun, C.sky, C.mint, C.pink], { sag: 44, size: 104 });
       balloon(ctx, 232, 905, 74, C.sky, { tilt: 0.1, stringLen: 250 });
       balloon(ctx, 92, 1000, 64, C.sun, { tilt: -0.16, stringLen: 190 });
-      balloon(ctx, 150, 935, 88, C.coral, { text: T.age, tilt: -0.05, stringLen: 270 });
+      balloon(ctx, 150, 935, 88, C.coral, { tilt: -0.05, stringLen: 270 });
       ribbon(ctx, 540, 1292, 560, 124, C.coral, T.phrase);
       ctx.fillStyle = C.brown; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = font(36, 600);
       ctx.fillText(T.date, 540, 1392);
@@ -96,7 +96,7 @@ export const FRAMES = [
       hill('#6CCB86', '#3FA864', [1280, 1330, 360, 1270, 640, 1340, 880, 1400, 1300]);
       ctx.restore();
       [[60, 1250, C.pink], [530, 1385, C.sun], [1010, 1255, C.coral], [820, 1392, C.pink], [300, 1395, C.lilac]].forEach(([x, y, col], i) => flower(ctx, x, y, 30, col, '#fff', 6, i));
-      balloon(ctx, 905, 560, 70, C.pink, { text: T.age, tilt: 0.06, stringLen: 340 });
+      balloon(ctx, 905, 560, 70, C.pink, { tilt: 0.06, stringLen: 340 });
       balloon(ctx, 985, 640, 52, C.sun, { tilt: 0.12, stringLen: 260 });
       heart(ctx, 960, 430, 42, '#fff', 0.2); heart(ctx, 90, 520, 34, '#fff', -0.2);
       ribbon(ctx, 540, 1118, 600, 118, C.skyDeep, T.phrase);
@@ -150,9 +150,6 @@ export const FRAMES = [
       const letters = T.nick.toUpperCase().split('');
       const gap = Math.min(185, 800 / Math.max(1, letters.length - 1)), tile = Math.min(150, gap - 25);
       letters.forEach((ch, i) => letterTile(ctx, 540 + (i - (letters.length - 1) / 2) * gap, 108, tile, cols[i % cols.length], ch, (i % 2 ? 0.05 : -0.05)));
-      bingoBall(ctx, 300, 1176, 50, '#FF5A5F', T.age);
-      bingoBall(ctx, 780, 1176, 50, C.sky, T.day);
-      bingoBall(ctx, 1000, 296, 50, C.leaf, T.month);
       ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 8;
       ctx.fillStyle = '#fff'; rr(ctx, 250, 1218, 580, 150, 30); ctx.fill(); ctx.restore();
       ctx.strokeStyle = C.sun; ctx.lineWidth = 10; rr(ctx, 264, 1232, 552, 122, 22); ctx.stroke();
@@ -273,6 +270,12 @@ export const FRAMES = [
       place(ctx, bingo, 118, 1432, 330, { rot: -0.04 });
       place(ctx, bluey, 962, 1432, 335, { rot: 0.04 });
     },
+  },
+
+  // ───────────── 10. Sin marco (la foto o el video salen limpios) ─────────────
+  {
+    id: 'sin-marco', name: 'Sin marco', bare: true,
+    draw() { /* no dibuja nada */ },
   },
 ];
 
