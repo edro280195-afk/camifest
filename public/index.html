@@ -3,12 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#FFF4DC">
+  <meta name="theme-color" content="#8fd3f4">
   <meta name="description" content="Fotomatón de la fiesta de Camila: toma fotos y videos con marcos de fiesta, guárdalos en tu celular y compártelos en el álbum.">
   <meta name="robots" content="noindex, nofollow">
-  <title>Fotomatón · Fiesta de Camila 🎉</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='54' r='38' fill='%23EBA45E'/%3E%3Cellipse cx='50' cy='66' rx='20' ry='15' fill='%23FFF1D8'/%3E%3Ccircle cx='38' cy='50' r='5' fill='%233B2A25'/%3E%3Ccircle cx='62' cy='50' r='5' fill='%233B2A25'/%3E%3Cpath d='M50 18 L36 38 L64 38Z' fill='%23FF6F91'/%3E%3C/svg%3E">
+  <title>Fotomatón · Fiesta de Camila</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/fredoka-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="characters/personaje-1.png" as="image">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -16,22 +17,87 @@
 
   <!-- ═════════ BIENVENIDA ═════════ -->
   <section id="screen-welcome" class="screen is-active" aria-label="Bienvenida">
-    <div class="bg-deco" aria-hidden="true"></div>
+    <div class="sky" aria-hidden="true">
+      <div class="sunburst"></div>
+      <i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i>
+      <div class="floaters" id="floaters"></div>
+    </div>
+    <div class="bunting" id="bunting" aria-hidden="true"></div>
+
     <div class="welcome">
-      <p class="kicker">🐾 Fiesta de <span id="theme-name">Bingo</span> 🐾</p>
-      <div class="hero">
-        <div id="hero-pup" class="hero-pup" aria-hidden="true"></div>
+      <div class="bingo-title" aria-label="Fiesta de Bingo">
+        <span class="bt-small">Fiesta de</span>
+        <span class="bt-tiles" id="bingo-tiles"></span>
+      </div>
+
+      <div class="hero" id="hero" role="button" tabindex="0" aria-label="Toca a Bingo para celebrar">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="hero-ground" aria-hidden="true"></div>
+        <div class="hero-bounce">
+          <img id="hero-img" class="hero-img" src="characters/personaje-1.png" alt="Bingo" width="1402" height="1903" decoding="async" fetchpriority="high">
+        </div>
         <div class="hero-badge" aria-hidden="true"><b id="hero-age">1</b><small id="hero-age-label">añito</small></div>
       </div>
-      <h1 id="hero-title">¡Camila cumple 1 añito!</h1>
-      <p class="lead">Toma una <b>foto</b> o un <b>video</b> con los marcos de la fiesta, guárdalo en tu celular y compártelo en el álbum de todos.</p>
-      <button id="btn-start" class="btn btn-primary btn-xl" type="button"><span class="ico">📸</span> Abrir la cámara</button>
+
+      <h1 id="hero-title" aria-label="Camila cumple 1 añito">Camila cumple 1 añito</h1>
+      <p class="lead">Toma fotos, videos y collages con los marcos de la fiesta, guárdalos en tu celular y compártelos con todos.</p>
+
+      <button id="btn-start" class="btn btn-primary btn-xl cta" type="button">
+        <svg class="icon" aria-hidden="true"><use href="icons.svg#i-camera"/></svg><span>Abrir la cámara</span>
+      </button>
       <div class="welcome-row">
-        <button id="btn-album" class="btn btn-soft" type="button" hidden><span class="ico">🖼️</span> Ver el álbum</button>
-        <label class="btn btn-soft" for="file-pick"><span class="ico">📂</span> Usar una foto mía</label>
+        <button id="btn-album" class="btn btn-soft" type="button" hidden>
+          <svg class="icon" aria-hidden="true"><use href="icons.svg#i-images"/></svg><span>Ver el álbum</span>
+        </button>
+        <label class="btn btn-soft" for="file-pick">
+          <svg class="icon" aria-hidden="true"><use href="icons.svg#i-image-plus"/></svg><span>Usar una foto mía</span>
+        </label>
         <input id="file-pick" type="file" accept="image/*" hidden>
       </div>
-      <p class="fineprint" id="privacy-note">Tus fotos y videos se guardan en el álbum privado de la fiesta. Antes de guardar cada uno puedes decidir si lo compartes o no.</p>
+      <p class="fineprint"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-shield-check"/></svg><span id="privacy-note">Tus fotos y videos se guardan en el álbum privado de la fiesta. Antes de guardar cada uno puedes decidir si lo compartes o no.</span></p>
+    </div>
+  </section>
+
+  <!-- ═════════ PERMISOS ═════════ -->
+  <section id="screen-permissions" class="screen" aria-label="Permisos">
+    <div class="sky sky-soft" aria-hidden="true"><div class="sunburst"></div><i class="cloud c1"></i><i class="cloud c3"></i></div>
+    <div class="perm">
+      <button class="round solid perm-back" id="btn-perm-back" type="button" aria-label="Volver">
+        <svg class="icon" aria-hidden="true"><use href="icons.svg#i-arrow-left"/></svg>
+      </button>
+
+      <div class="perm-hero">
+        <div class="perm-img-box"><img class="perm-img" src="characters/personaje-1.png" alt="" width="1402" height="1903" decoding="async"></div>
+        <div class="speech" aria-hidden="true">¡Antes de empezar!</div>
+      </div>
+
+      <h2>¡Un momento, fotógrafo!</h2>
+      <p class="lead">Para que la fiesta quede en foto, tu celular te va a preguntar un par de cosas. Contesta que <b>sí</b> y lo demás es pura diversión.</p>
+
+      <ul class="perm-list">
+        <li>
+          <span class="perm-ico c-cam"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-camera"/></svg></span>
+          <div><b>La cámara</b><small>Para que salgas guapísima o guapísimo dentro del marco. Sin ella no hay foto.</small></div>
+        </li>
+        <li>
+          <span class="perm-ico c-mic"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-mic"/></svg></span>
+          <div><b>El micrófono</b><small>Para que tus videos lleven risas, gritos y el Feliz cumpleaños. Solo escucha mientras grabas.</small></div>
+        </li>
+        <li>
+          <span class="perm-ico c-save"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-download"/></svg></span>
+          <div><b>Guardar y compartir</b><small>Este no pide permiso: guardas en tu celular cuando quieras y tú eliges si también va al álbum.</small></div>
+        </li>
+      </ul>
+
+      <div class="perm-tip">
+        <svg class="icon" aria-hidden="true"><use href="icons.svg#i-hand-heart"/></svg>
+        <span>Cuando salga el aviso, toca <b>Permitir</b> (o <b>Al usar la app</b>). ¡Así de fácil!</span>
+      </div>
+
+      <button id="btn-perm-go" class="btn btn-primary btn-xl cta" type="button">
+        <svg class="icon" aria-hidden="true"><use href="icons.svg#i-sparkles"/></svg><span>¡Listo, vamos!</span>
+      </button>
+      <p class="fineprint">Solo se graba cuando tú tocas el botón de la cámara.</p>
     </div>
   </section>
 
@@ -39,12 +105,24 @@
   <section id="screen-camera" class="screen" aria-label="Cámara">
     <div class="cam-layout">
       <div class="cam-bar">
-        <button class="round" id="btn-close" type="button" aria-label="Volver">✕</button>
-        <span class="cam-title">Fotomatón</span>
-        <button class="round" id="btn-gallery" type="button" aria-label="Usar una foto de mi galería">📂</button>
-        <button class="round" id="btn-sound" type="button" aria-label="Sonido">🔊</button>
-        <button class="round" id="btn-flip" type="button" aria-label="Cambiar de cámara" hidden>🔄</button>
+        <button class="round" id="btn-close" type="button" aria-label="Volver">
+          <svg class="icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg>
+        </button>
+        <div class="mode-tabs" id="mode-tabs" role="tablist" aria-label="Modo">
+          <button type="button" data-mode="photo" class="is-active" role="tab" aria-label="Foto"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-camera"/></svg><span>Foto</span></button>
+          <button type="button" data-mode="video" role="tab" aria-label="Video"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-video"/></svg><span>Video</span></button>
+          <button type="button" data-mode="collage" role="tab" aria-label="Collage"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-layout-grid"/></svg><span>Collage</span></button>
+        </div>
+        <div class="bar-right">
+          <button class="round" id="btn-gallery" type="button" aria-label="Usar una foto de mi galería">
+            <svg class="icon" aria-hidden="true"><use href="icons.svg#i-image-plus"/></svg>
+          </button>
+          <button class="round" id="btn-sound" type="button" aria-label="Sonido">
+            <svg class="icon" aria-hidden="true"><use href="icons.svg#i-volume-2"/></svg>
+          </button>
+        </div>
       </div>
+
       <div class="stage-wrap" id="stage-wrap">
         <div class="stage" id="stage">
           <video id="video" playsinline muted autoplay></video>
@@ -55,14 +133,26 @@
           <div id="rec-chip" class="rec-chip" hidden><i></i> <span id="rec-time">0:00</span></div>
           <div id="shots" class="shots" hidden></div>
           <div id="flash" class="flash"></div>
+          <div id="frame-name" class="frame-name" aria-live="polite"></div>
+
+          <div id="timer-pop" class="timer-pop" role="radiogroup" aria-label="Temporizador" hidden>
+            <button type="button" role="radio" data-timer="0">Desactivado</button>
+            <button type="button" role="radio" data-timer="3">3 s</button>
+            <button type="button" role="radio" data-timer="5">5 s</button>
+          </div>
+
+          <div id="frame-drawer" class="frame-drawer" aria-label="Marcos">
+            <div class="frame-strip" id="frame-strip" role="listbox" aria-label="Marcos"></div>
+          </div>
 
           <div id="cam-error" class="cam-error" hidden>
             <div class="cam-error-card">
-              <div class="big">📵</div>
+              <div class="big"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-camera-off"/></svg></div>
               <h2 id="cam-error-title">No pudimos abrir la cámara</h2>
               <p id="cam-error-text"></p>
-              <button class="btn btn-primary" id="btn-retry" type="button">Intentar de nuevo</button>
-              <label class="btn btn-soft" for="file-pick-2">📂 Usar una foto de mi galería</label>
+              <ol id="cam-error-steps" class="steps" hidden></ol>
+              <button class="btn btn-primary" id="btn-retry" type="button"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-refresh-cw"/></svg><span>Intentar de nuevo</span></button>
+              <label class="btn btn-soft" for="file-pick-2"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-image-plus"/></svg><span>Usar una foto de mi galería</span></label>
               <input id="file-pick-2" type="file" accept="image/*" hidden>
               <button class="btn btn-ghost" id="btn-demo" type="button" hidden>Probar sin cámara</button>
             </div>
@@ -71,19 +161,29 @@
       </div>
 
       <div class="dock">
-        <div class="frame-strip" id="frame-strip" role="listbox" aria-label="Marcos"></div>
-        <div class="mode-tabs" id="mode-tabs" role="tablist">
-          <button type="button" data-mode="photo" class="is-active" role="tab">📷 Foto</button>
-          <button type="button" data-mode="video" role="tab">🎥 Video</button>
-          <button type="button" data-mode="collage" role="tab">🧩 Collage</button>
+        <div class="zoom-pill" id="zoom-pill" role="group" aria-label="Zoom">
+          <button type="button" data-zoom="0.5" aria-label="Zoom 0.5">.5×</button>
+          <button type="button" data-zoom="1" class="is-active" aria-label="Zoom 1">1×</button>
+          <button type="button" data-zoom="2" aria-label="Zoom 2">2×</button>
+          <button type="button" data-zoom="5" aria-label="Zoom 5">5×</button>
         </div>
         <div class="shutter-row">
-          <button id="btn-phrase" class="side-btn" type="button"><span>💬</span><small>Frase</small></button>
+          <button id="btn-frames" class="tool" type="button" aria-expanded="false" aria-controls="frame-drawer">
+            <svg class="icon" aria-hidden="true"><use href="icons.svg#i-frame"/></svg><small>Marcos</small>
+          </button>
+          <button id="btn-phrase" class="tool" type="button">
+            <svg class="icon" aria-hidden="true"><use href="icons.svg#i-message-square-text"/></svg><small>Frase</small>
+          </button>
           <button id="btn-shutter" class="shutter" type="button" aria-label="Tomar foto">
             <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ring-bg" cx="50" cy="50" r="46"/><circle class="ring" id="shutter-ring" cx="50" cy="50" r="46"/></svg>
             <span class="core"></span>
           </button>
-          <button id="btn-timer" class="side-btn" type="button"><span id="timer-icon">⏱️</span><small id="timer-label">3 seg</small></button>
+          <button id="btn-timer" class="tool" type="button" aria-haspopup="true" aria-expanded="false">
+            <svg class="icon" aria-hidden="true"><use id="timer-use" href="icons.svg#i-timer"/></svg><small id="timer-label">3 s</small>
+          </button>
+          <button id="btn-flip" class="tool" type="button" aria-label="Cambiar de cámara">
+            <svg class="icon" aria-hidden="true"><use href="icons.svg#i-switch-camera"/></svg><small>Girar</small>
+          </button>
         </div>
       </div>
     </div>
@@ -108,7 +208,7 @@
       <div class="result-media" id="result-media"></div>
       <div class="result-panel">
         <div class="upload-chip" id="upload-chip" hidden>
-          <span id="upload-text"></span>
+          <div class="upload-line"><svg class="icon" aria-hidden="true" id="upload-icon"><use href="icons.svg#i-cloud-upload"/></svg><span id="upload-text"></span></div>
           <div class="bar"><i id="upload-bar"></i></div>
           <button type="button" id="btn-upload-retry" class="link" hidden>Reintentar</button>
         </div>
@@ -117,12 +217,12 @@
           <span class="track"><i></i></span>
           <span class="label">Compartir en el álbum de la fiesta</span>
         </label>
-        <button id="btn-save" class="btn btn-primary btn-xl" type="button"><span class="ico">⬇️</span> Guardar en mi celular</button>
+        <button id="btn-save" class="btn btn-primary btn-xl" type="button"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-download"/></svg><span>Guardar en mi celular</span></button>
         <div class="welcome-row">
-          <button id="btn-share" class="btn btn-soft" type="button"><span class="ico">📤</span> Compartir</button>
-          <button id="btn-again" class="btn btn-soft" type="button"><span class="ico">📸</span> Otra</button>
+          <button id="btn-share" class="btn btn-soft" type="button"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-share-2"/></svg><span>Compartir</span></button>
+          <button id="btn-again" class="btn btn-soft" type="button"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-camera"/></svg><span>Otra</span></button>
         </div>
-        <button id="btn-to-album" class="btn btn-ghost" type="button" hidden>🖼️ Ver el álbum de la fiesta</button>
+        <button id="btn-to-album" class="btn btn-ghost" type="button" hidden><svg class="icon" aria-hidden="true"><use href="icons.svg#i-images"/></svg><span>Ver el álbum de la fiesta</span></button>
         <p class="hint" id="save-hint"></p>
       </div>
     </div>
@@ -131,36 +231,35 @@
   <!-- ═════════ ÁLBUM ═════════ -->
   <section id="screen-album" class="screen" aria-label="Álbum de la fiesta">
     <header class="album-head">
-      <button class="round solid" id="btn-album-back" type="button" aria-label="Volver">←</button>
+      <button class="round solid" id="btn-album-back" type="button" aria-label="Volver"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-arrow-left"/></svg></button>
       <div class="album-title"><h2 id="album-title">Álbum de la fiesta</h2><small id="album-count"></small></div>
-      <button class="round solid" id="btn-album-refresh" type="button" aria-label="Actualizar">↻</button>
+      <button class="round solid" id="btn-album-refresh" type="button" aria-label="Actualizar"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-refresh-cw"/></svg></button>
     </header>
     <div id="album-grid" class="album-grid"></div>
     <div id="album-empty" class="album-empty" hidden>
-      <div class="big">🎈</div>
+      <div class="big"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-images"/></svg></div>
       <p>Todavía no hay recuerdos.<br><b>¡Sé el primero en tomarse una foto!</b></p>
-      <button class="btn btn-primary" id="btn-album-camera" type="button">📸 Abrir la cámara</button>
+      <button class="btn btn-primary" id="btn-album-camera" type="button"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-camera"/></svg><span>Abrir la cámara</span></button>
     </div>
     <div id="album-error" class="album-empty" hidden>
-      <div class="big">📡</div>
+      <div class="big"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-wifi-off"/></svg></div>
       <p>No pudimos cargar el álbum.<br>Revisa tu conexión e inténtalo otra vez.</p>
-      <button class="btn btn-soft" id="btn-album-retry" type="button">Reintentar</button>
+      <button class="btn btn-soft" id="btn-album-retry" type="button"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-refresh-cw"/></svg><span>Reintentar</span></button>
     </div>
 
     <div id="lightbox" class="lightbox" hidden>
       <div class="lb-media" id="lb-media"></div>
-      <button class="round solid lb-close" id="lb-close" type="button" aria-label="Cerrar">✕</button>
-      <button class="round solid lb-nav lb-prev" id="lb-prev" type="button" aria-label="Anterior">‹</button>
-      <button class="round solid lb-nav lb-next" id="lb-next" type="button" aria-label="Siguiente">›</button>
+      <button class="round solid lb-close" id="lb-close" type="button" aria-label="Cerrar"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button>
+      <button class="round solid lb-nav lb-prev" id="lb-prev" type="button" aria-label="Anterior"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-chevron-left"/></svg></button>
+      <button class="round solid lb-nav lb-next" id="lb-next" type="button" aria-label="Siguiente"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-chevron-right"/></svg></button>
       <div class="lb-actions">
-        <button class="btn btn-primary" id="lb-save" type="button">⬇️ Guardar</button>
-        <button class="btn btn-soft" id="lb-share" type="button">📤 Compartir</button>
+        <button class="btn btn-primary" id="lb-save" type="button"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-download"/></svg><span>Guardar</span></button>
+        <button class="btn btn-soft" id="lb-share" type="button"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-share-2"/></svg><span>Compartir</span></button>
       </div>
     </div>
   </section>
 </div>
 
-<canvas id="fx" aria-hidden="true"></canvas>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <noscript><p style="padding:2rem;font-family:sans-serif">Esta página necesita JavaScript para abrir la cámara.</p></noscript>

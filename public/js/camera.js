@@ -1,4 +1,11 @@
-// Cámara: abrir, voltear, micrófono (solo al grabar video) y "cámara demo" para probar sin lente.
+// Cámara: abrir (pidiendo cámara y micrófono juntos), girar, zoom, y "cámara demo" para probar sin lente.
+
+export async function permissionState(name) {
+  try { return (await navigator.permissions.query({ name })).state; } catch { return 'unknown'; }
+}
+
+const ULTRA_WIDE = /ultra[\s-]?wide|ultrawide|ultra[\s-]?angular|gran[\s-]?angular|\b0[.,]5\b/i;
+const FRONT = /front|user|frontal|delantera|selfie/i;
 
 export class Camera {
   constructor(videoEl) {
@@ -9,6 +16,13 @@ export class Camera {
     this.mirror = true;
     this.demo = false;
     this.canFlip = false;
+    this.micState = 'unknown'; // 'granted' | 'denied' | 'none' | 'unknown'
+    // zoom
+    this.zoom = 1;        // lo que eligió la persona (0.5, 1, 2, 5)
+    this.digital = 1;     // cuánto hay que recortar por software (el resto lo hace la cámara)
+    this.hw = null;       // { min, max } si la cámara tiene zoom propio
+    this.ultraId = null;  // lente gran angular, si el celular la expone
+    this.usingUltra = false;
     this._demoStop = null;
   }
 
@@ -17,25 +31,42 @@ export class Camera {
   }
 
   async start(facing = this.facing) {
-    this.stop();
+    this.zoom = 1; this.digital = 1; this.usingUltra = false;
+    await this._open(facing, null);
+  }
+
+  async flip() {
+    await this.start(this.facing === 'user' ? 'environment' : 'user');
+  }
+
+  stop() {
+    this._closeStream();
+    this._demoStop?.(); this._demoStop = null;
+    if (this.video) this.video.srcObject = null;
+  }
+
+  _closeStream() {
+    this.stream?.getTracks().forEach((t) => t.stop());
+    this.stream = null;
+  }
+
+  async _open(facing, deviceId) {
+    this._closeStream();
+    this._demoStop?.(); this._demoStop = null;
     let stream;
     if (this.demo) {
       const demo = createDemoStream();
       stream = demo.stream; this._demoStop = demo.stop;
-      this.mirror = false; this.canFlip = false; this.facing = 'user';
+      this.mirror = false; this.canFlip = false; this.facing = 'user'; this.hw = null; this.ultraId = null;
     } else {
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } },
-        audio: false,
-      });
+      const video = { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } };
+      if (deviceId) video.deviceId = { exact: deviceId }; else video.facingMode = { ideal: facing };
+      stream = await this._acquire(video);
       const settings = stream.getVideoTracks()[0]?.getSettings?.() ?? {};
       // Webcams de compu no reportan facingMode: se tratan como selfie (espejo).
       this.facing = settings.facingMode || (facing === 'environment' && /Android|iPhone|iPad/i.test(navigator.userAgent) ? 'environment' : 'user');
       this.mirror = this.facing !== 'environment';
-      try {
-        const devices = await navigator.mediaDevices.enumerateDevices();
-        this.canFlip = devices.filter((d) => d.kind === 'videoinput').length > 1;
-      } catch { this.canFlip = false; }
+      await this._probe(stream);
     }
     this.stream = stream;
     this.video.srcObject = stream;
@@ -45,29 +76,90 @@ export class Camera {
     await waitForVideoSize(this.video);
   }
 
-  async flip() {
-    this.facing = this.facing === 'user' ? 'environment' : 'user';
-    await this.start(this.facing);
+  /** Pide cámara y micrófono en un solo aviso. El micrófono se suelta enseguida y se vuelve a abrir al grabar. */
+  async _acquire(video) {
+    const gum = (c) => navigator.mediaDevices.getUserMedia(c);
+    if (this.micState !== 'unknown') return gum({ video, audio: false });
+    try {
+      const s = await gum({ video, audio: true });
+      this.micState = 'granted';
+      s.getAudioTracks().forEach((t) => { t.stop(); s.removeTrack(t); });
+      return s;
+    } catch (e) {
+      if (e?.name === 'OverconstrainedError') throw e;
+      // ¿Falló la cámara o solo el micrófono?
+      const cam = await permissionState('camera');
+      if (cam === 'denied' || cam === 'prompt') throw e; // negó (o cerró) el aviso
+      const s = await gum({ video, audio: false });      // si la cámara tampoco abre, el error sube tal cual
+      this.micState = e?.name === 'NotFoundError' ? 'none' : 'denied';
+      return s;
+    }
   }
 
-  stop() {
-    this.stream?.getTracks().forEach((t) => t.stop());
-    this.stream = null;
-    this._demoStop?.(); this._demoStop = null;
-    if (this.video) this.video.srcObject = null;
+  async _probe(stream) {
+    const track = stream.getVideoTracks()[0];
+    const caps = track?.getCapabilities?.() ?? {};
+    this.hw = caps.zoom && Number.isFinite(caps.zoom.max) ? { min: caps.zoom.min ?? 1, max: caps.zoom.max } : null;
+    try {
+      const devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput');
+      this.canFlip = devs.length > 1;
+      const found = this.facing === 'environment'
+        ? devs.find((d) => ULTRA_WIDE.test(d.label) && !FRONT.test(d.label))?.deviceId ?? null
+        : null;
+      if (found) this.ultraId = found; else if (!this.usingUltra) this.ultraId = null;
+    } catch { this.canFlip = false; if (!this.usingUltra) this.ultraId = null; }
   }
 
-  /** Pide el micrófono (una sola vez). Devuelve la pista de audio o null si no hay permiso. */
+  _hwReaches(level) { return !!this.hw && this.hw.min <= Math.max(level, 0.75); }
+
+  /** ¿Este nivel de zoom se puede lograr en esta cámara? (más de 1× siempre: si no hay zoom propio se recorta) */
+  canZoom(level) {
+    if (level >= 1) return true;
+    if (this.demo) return false;
+    return this._hwReaches(level) || !!this.ultraId;
+  }
+
+  /** Cambia el zoom. Lanza 'sin-gran-angular' si piden 0.5× y el celular no tiene ese lente. */
+  async setZoom(level) {
+    if (!this.canZoom(level)) throw new Error('sin-gran-angular');
+    const needUltra = level < 1 && !this._hwReaches(level);
+    if (needUltra !== this.usingUltra) {
+      this.usingUltra = needUltra;
+      await this._open(this.facing, needUltra ? this.ultraId : null);
+    }
+    let hw = 1, dig = Math.max(1, level);
+    if (this.usingUltra) dig = 1;
+    else if (this.hw && !this.demo) {
+      hw = Math.min(Math.max(level, this.hw.min), this.hw.max);
+      dig = Math.max(1, level / hw);
+      if (!(await this._applyHardwareZoom(hw))) { this.hw = null; hw = 1; dig = Math.max(1, level); }
+    }
+    this.zoom = level;
+    this.digital = dig;
+  }
+
+  async _applyHardwareZoom(z) {
+    try {
+      await this.stream.getVideoTracks()[0].applyConstraints({ advanced: [{ zoom: z }] });
+      return true;
+    } catch { return false; }
+  }
+
+  /** Pide el micrófono para grabar video. Devuelve la pista de audio o null si no hay permiso. */
   async getAudioTrack() {
-    if (this.demo) return null;
+    if (this.demo || this.micState === 'denied' || this.micState === 'none') return null;
     try {
       if (!this.audioStream || !this.audioStream.getAudioTracks().some((t) => t.readyState === 'live')) {
         this.audioStream = await navigator.mediaDevices.getUserMedia({
           audio: { echoCancellation: true, noiseSuppression: true }, video: false,
         });
+        this.micState = 'granted';
       }
       return this.audioStream.getAudioTracks()[0] ?? null;
-    } catch { return null; }
+    } catch (e) {
+      this.micState = e?.name === 'NotFoundError' ? 'none' : 'denied';
+      return null;
+    }
   }
 
   releaseAudio() {

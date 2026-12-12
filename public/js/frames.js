@@ -1,10 +1,14 @@
 // Marcos de la fiesta. Cada marco se dibuja por código sobre un lienzo transparente 1080×1440
-// (proporción 3:4) y la foto/video se ve por la "ventana". Todo el arte es original.
+// (proporción 3:4) y la foto/video se ve por la "ventana". El arte de fondo es original;
+// los personajes salen de los archivos characters/personaje-N.png (ver characters/LEEME.txt).
+//
+// Elenco (posición → archivo):  0 Bingo · 1 Bluey · 2 Chilli · 3 Bandit · 4 Muffin
+//                               5 Socks · 6 Rusty · 7 Lucky · 8 Honey · 9 Coco
 
 import {
-  PALETTE as C, font, rr, shade, windowFrame, scallop, star, sparkle, heart, paw, bone, flower, cloud,
+  PALETTE as C, font, rr, windowFrame, scallop, star, sparkle, heart, paw, bone, flower, cloud,
   ladybug, butterfly, balloon, bunting, ribbon, drawLabel, bingoBall, letterTile, ageBadge, confetti, dots,
-  sticker, drawSticker, fitFont,
+  castFor, place,
 } from './art.js';
 
 export const W = 1080;
@@ -15,27 +19,30 @@ const insideRect = (r, pad = 0) => (x, y) => x > r.x - pad && x < r.x + r.w + pa
 export const FRAMES = [
   // ───────────── 1. Fiesta ─────────────
   {
-    id: 'fiesta', name: 'Fiesta', emoji: '🎉',
+    id: 'fiesta', name: 'Fiesta',
     draw(ctx, T) {
       const win = { x: 44, y: 150, w: 992, h: 1010, r: 44 };
       windowFrame(ctx, W, H, win, '#FFF1D2');
       confetti(ctx, 11, 150, W, H, [C.coral, C.sun, C.sky, C.mint, C.pink], insideRect(win, -6));
       scallop(ctx, win, 17, '#FF8A5B', 38);
       bunting(ctx, -20, 26, W + 20, 26, 9, [C.coral, C.sun, C.sky, C.mint, C.pink], { sag: 44, size: 104 });
-      balloon(ctx, 218, 905, 74, C.sky, { tilt: 0.1, stringLen: 250 });
-      balloon(ctx, 74, 1010, 64, C.sun, { tilt: -0.16, stringLen: 190 });
-      balloon(ctx, 128, 935, 88, C.coral, { text: T.age, tilt: -0.05, stringLen: 270 });
-      ribbon(ctx, 450, 1292, 660, 124, C.coral, T.phrase);
+      balloon(ctx, 232, 905, 74, C.sky, { tilt: 0.1, stringLen: 250 });
+      balloon(ctx, 92, 1000, 64, C.sun, { tilt: -0.16, stringLen: 190 });
+      balloon(ctx, 150, 935, 88, C.coral, { text: T.age, tilt: -0.05, stringLen: 270 });
+      ribbon(ctx, 540, 1292, 560, 124, C.coral, T.phrase);
       ctx.fillStyle = C.brown; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = font(36, 600);
-      ctx.fillText(T.date, 450, 1392);
-      drawSticker(ctx, sticker(0), 905, 1414, 410, { rot: 0.03 });
-      ageBadge(ctx, 950, 238, 102, { text: T.age, label: T.ageLabel });
+      ctx.fillText(T.date, 540, 1392);
+      const [bluey, bingo, muffin] = castFor([1, 0, 4]);
+      place(ctx, muffin, 930, 372, 250, { rot: 0.12 });
+      place(ctx, bluey, 125, 1438, 400, { rot: -0.03 });
+      place(ctx, bingo, 940, 1438, 430, { rot: 0.03 });
+      ageBadge(ctx, 128, 250, 100, { text: T.age, label: T.ageLabel });
     },
   },
 
   // ───────────── 2. Confeti ─────────────
   {
-    id: 'confeti', name: 'Confeti', emoji: '🎊',
+    id: 'confeti', name: 'Confeti',
     draw(ctx, T) {
       const win = { x: 62, y: 62, w: 956, h: 1096, r: 84 };
       windowFrame(ctx, W, H, win, '#4FC3D9');
@@ -48,26 +55,29 @@ export const FRAMES = [
       // letrero colgante
       ctx.save();
       ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 20; ctx.shadowOffsetY = 10;
-      ctx.fillStyle = '#fff'; rr(ctx, 290, 1150, 690, 160, 40); ctx.fill();
+      ctx.fillStyle = '#fff'; rr(ctx, 250, 1150, 580, 160, 40); ctx.fill();
       ctx.shadowColor = 'transparent';
-      ctx.strokeStyle = C.coral; ctx.lineWidth = 12; rr(ctx, 306, 1166, 658, 128, 30); ctx.stroke();
+      ctx.strokeStyle = C.coral; ctx.lineWidth = 12; rr(ctx, 266, 1166, 548, 128, 30); ctx.stroke();
       ctx.restore();
       ctx.strokeStyle = 'rgba(80,60,50,.6)'; ctx.lineWidth = 5; ctx.beginPath();
-      ctx.moveTo(380, 1150); ctx.lineTo(420, 1090); ctx.moveTo(890, 1150); ctx.lineTo(850, 1090); ctx.stroke();
-      drawLabel(ctx, T.phrase, 635, 1232, 560, 78, C.navy, null);
-      star(ctx, 340, 1338, 30, C.sun, 0.3); star(ctx, 930, 1338, 24, C.pink, -0.3); heart(ctx, 640, 1366, 50, C.coral);
-      drawSticker(ctx, sticker(1), 175, 1428, 400, { rot: -0.03 });
+      ctx.moveTo(340, 1150); ctx.lineTo(380, 1090); ctx.moveTo(740, 1150); ctx.lineTo(700, 1090); ctx.stroke();
+      drawLabel(ctx, T.phrase, 540, 1232, 470, 78, C.navy, null);
+      star(ctx, 320, 1344, 28, C.sun, 0.3); star(ctx, 760, 1344, 24, C.pink, -0.3); heart(ctx, 540, 1366, 46, C.coral);
+      const [chilli, bandit, bingo] = castFor([2, 3, 0]);
+      place(ctx, bingo, 138, 320, 250, { rot: -0.12 });
+      place(ctx, chilli, 136, 1438, 380, { rot: -0.02 });
+      place(ctx, bandit, 938, 1438, 380, { rot: 0.02 });
     },
   },
 
-  // ───────────── 3. Cielito ─────────────
+  // ───────────── 3. Cielito (los amigos de Bingo) ─────────────
   {
-    id: 'cielito', name: 'Cielito', emoji: '☁️',
+    id: 'cielito', name: 'Cielito',
     draw(ctx, T) {
       windowFrame(ctx, W, H, { x: 20, y: 20, w: W - 40, h: H - 40, r: 36 }, '#fff');
       ctx.save();
       ctx.beginPath(); rr(ctx, 20, 20, W - 40, H - 40, 36); ctx.clip();
-      let g = ctx.createLinearGradient(0, 0, 0, 400);
+      const g = ctx.createLinearGradient(0, 0, 0, 400);
       g.addColorStop(0, 'rgba(91,192,235,.96)'); g.addColorStop(1, 'rgba(91,192,235,0)');
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, 400);
       // sol
@@ -85,22 +95,26 @@ export const FRAMES = [
       hill('#8EDB9A', '#58BE7A', [1150, 1250, 300, 1150, 560, 1240, 820, 1330, 1230]);
       hill('#6CCB86', '#3FA864', [1280, 1330, 360, 1270, 640, 1340, 880, 1400, 1300]);
       ctx.restore();
-      [[90, 1290, C.pink], [210, 1350, C.sun], [980, 1300, C.coral], [860, 1380, C.pink], [60, 1390, C.lilac]].forEach(([x, y, col], i) => flower(ctx, x, y, 34, col, '#fff', 6, i));
+      [[60, 1250, C.pink], [530, 1385, C.sun], [1010, 1255, C.coral], [820, 1392, C.pink], [300, 1395, C.lilac]].forEach(([x, y, col], i) => flower(ctx, x, y, 30, col, '#fff', 6, i));
       balloon(ctx, 905, 560, 70, C.pink, { text: T.age, tilt: 0.06, stringLen: 340 });
       balloon(ctx, 985, 640, 52, C.sun, { tilt: 0.12, stringLen: 260 });
       heart(ctx, 960, 430, 42, '#fff', 0.2); heart(ctx, 90, 520, 34, '#fff', -0.2);
-      ribbon(ctx, 440, 1268, 660, 124, C.skyDeep, T.phrase);
-      drawSticker(ctx, sticker(2), 915, 1420, 400, { rot: 0.02 });
+      ribbon(ctx, 540, 1118, 600, 118, C.skyDeep, T.phrase);
+      // los amigos, en fila sobre el pasto
+      const [coco, bingo, bluey, lucky] = castFor([9, 0, 1, 7]);
+      place(ctx, coco, 118, 1432, 300, { rot: -0.02 });
+      place(ctx, bingo, 372, 1436, 310);
+      place(ctx, bluey, 704, 1436, 306);
+      place(ctx, lucky, 958, 1432, 300, { flip: true, rot: 0.02 });
     },
   },
 
-  // ───────────── 4. Patitas ─────────────
+  // ───────────── 4. Familia ─────────────
   {
-    id: 'patitas', name: 'Patitas', emoji: '🐾',
+    id: 'patitas', name: 'Familia',
     draw(ctx, T) {
       const win = { x: 70, y: 76, w: 940, h: 1040, r: 52 };
       windowFrame(ctx, W, H, win, '#FFEBCB');
-      ctx.fillStyle = 'rgba(184,120,72,.55)';
       for (let x = 70, i = 0; x < W - 40; x += 92, i++) { paw(ctx, x + 20, 38, 34, 'rgba(184,120,72,.6)', (i % 2 ? 0.25 : -0.25)); }
       for (let y = 150, i = 0; y < 1100; y += 96, i++) { paw(ctx, 34, y, 30, 'rgba(184,120,72,.5)', Math.PI / 2 * 0.9 + (i % 2) * 0.2); paw(ctx, W - 34, y + 40, 30, 'rgba(184,120,72,.5)', -Math.PI / 2 * 0.9 - (i % 2) * 0.2); }
       ctx.strokeStyle = '#B87848'; ctx.lineWidth = 12; rr(ctx, win.x, win.y, win.w, win.h, win.r); ctx.stroke();
@@ -108,19 +122,23 @@ export const FRAMES = [
       rr(ctx, win.x - 22, win.y - 22, win.w + 44, win.h + 44, win.r + 18); ctx.stroke(); ctx.setLineDash([]);
       heart(ctx, 118, 1130, 44, C.pink, -0.3); heart(ctx, 970, 1140, 38, C.pink, 0.3);
       ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 8;
-      bone(ctx, 540, 1286, 650, 134, '#A9693A'); ctx.restore();
-      bone(ctx, 540, 1286, 640, 120, '#C98550');
-      drawLabel(ctx, T.phrase, 540, 1288, 470, 74, '#FFF4DC', '#7A4A2B');
+      bone(ctx, 540, 1296, 600, 134, '#A9693A'); ctx.restore();
+      bone(ctx, 540, 1296, 590, 120, '#C98550');
+      drawLabel(ctx, T.phrase, 540, 1298, 410, 72, '#FFF4DC', '#7A4A2B');
       ctx.fillStyle = '#9A6A45'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = font(34, 600);
-      ctx.fillText(T.date, 540, 1388);
-      drawSticker(ctx, sticker(0), 100, 1432, 360, { rot: -0.04 });
-      drawSticker(ctx, sticker(1), 985, 1432, 360, { flip: true, rot: 0.04 });
+      ctx.fillText(T.date, 540, 1392);
+      // mamá y papá en las esquinas, los hijos sobre el hueso
+      const [chilli, bandit, bluey, bingo] = castFor([2, 3, 1, 0]);
+      place(ctx, bluey, 392, 1250, 235, { rot: -0.05 });
+      place(ctx, bingo, 690, 1250, 235, { rot: 0.05 });
+      place(ctx, chilli, 138, 1438, 400, { rot: -0.03 });
+      place(ctx, bandit, 940, 1438, 400, { rot: 0.03 });
     },
   },
 
   // ───────────── 5. ¡Bingo! (el juego) ─────────────
   {
-    id: 'bingo', name: '¡Bingo!', emoji: '🎱',
+    id: 'bingo', name: '¡Bingo!',
     draw(ctx, T) {
       const win = { x: 50, y: 214, w: 980, h: 950, r: 40 };
       windowFrame(ctx, W, H, win, '#27315F');
@@ -130,21 +148,25 @@ export const FRAMES = [
       rr(ctx, win.x - 22, win.y - 22, win.w + 44, win.h + 44, win.r + 16); ctx.stroke(); ctx.setLineDash([]);
       const cols = ['#FF5A5F', C.sun, C.sky, C.leaf, C.lilac];
       'BINGO'.split('').forEach((ch, i) => letterTile(ctx, 190 + i * 175, 108, 140, cols[i], ch, (i % 2 ? 0.05 : -0.05)));
-      bingoBall(ctx, 120, 1280, 74, '#FF5A5F', T.age);
-      bingoBall(ctx, 262, 1340, 62, C.sky, T.day);
-      bingoBall(ctx, 236, 1212, 52, C.leaf, T.month);
+      bingoBall(ctx, 300, 1176, 50, '#FF5A5F', T.age);
+      bingoBall(ctx, 780, 1176, 50, C.sky, T.day);
+      bingoBall(ctx, 1000, 296, 50, C.leaf, T.month);
       ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 8;
-      ctx.fillStyle = '#fff'; rr(ctx, 360, 1218, 540, 150, 30); ctx.fill(); ctx.restore();
-      ctx.strokeStyle = C.sun; ctx.lineWidth = 10; rr(ctx, 374, 1232, 512, 122, 22); ctx.stroke();
-      drawLabel(ctx, T.phrase, 630, 1296, 440, 72, C.navy, null);
-      star(ctx, 392, 1380, 22, C.coral, 0.2); star(ctx, 868, 1210, 22, C.sky, -0.2);
-      drawSticker(ctx, sticker(3), 965, 1432, 370, { rot: 0.03 });
+      ctx.fillStyle = '#fff'; rr(ctx, 250, 1218, 580, 150, 30); ctx.fill(); ctx.restore();
+      ctx.strokeStyle = C.sun; ctx.lineWidth = 10; rr(ctx, 264, 1232, 552, 122, 22); ctx.stroke();
+      drawLabel(ctx, T.phrase, 540, 1296, 470, 72, C.navy, null);
+      star(ctx, 296, 1340, 20, C.coral, 0.2); star(ctx, 784, 1340, 20, C.sky, -0.2);
+      const [bluey, bingo, muffin, socks] = castFor([1, 0, 4, 5]);
+      place(ctx, muffin, 82, 380, 230, { rot: -0.1 });
+      place(ctx, socks, 1000, 560, 220, { rot: 0.1, flip: true });
+      place(ctx, bluey, 118, 1438, 400, { rot: -0.03 });
+      place(ctx, bingo, 950, 1438, 430, { rot: 0.03 });
     },
   },
 
   // ───────────── 6. Jardín ─────────────
   {
-    id: 'jardin', name: 'Jardín', emoji: '🌼',
+    id: 'jardin', name: 'Jardín',
     draw(ctx, T) {
       const win = { x: 64, y: 64, w: 952, h: 1070, r: 70 };
       windowFrame(ctx, W, H, win, '#C9EDC9');
@@ -162,19 +184,21 @@ export const FRAMES = [
       ladybug(ctx, 110, 210, 54, 0.6); ladybug(ctx, 975, 1010, 50, -0.8);
       butterfly(ctx, 920, 150, 92, C.pink, C.lilac, 0.3); butterfly(ctx, 150, 1010, 74, C.sun, C.orange, -0.4);
       ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.28)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 8;
-      ctx.fillStyle = '#C98F5B'; rr(ctx, 270, 1190, 700, 150, 28); ctx.fill(); ctx.restore();
-      ctx.strokeStyle = '#8A5A32'; ctx.lineWidth = 8; rr(ctx, 270, 1190, 700, 150, 28); ctx.stroke();
+      ctx.fillStyle = '#C98F5B'; rr(ctx, 260, 1190, 560, 150, 28); ctx.fill(); ctx.restore();
+      ctx.strokeStyle = '#8A5A32'; ctx.lineWidth = 8; rr(ctx, 260, 1190, 560, 150, 28); ctx.stroke();
       ctx.strokeStyle = 'rgba(90,50,20,.22)'; ctx.lineWidth = 4;
-      [1232, 1290].forEach((y) => { ctx.beginPath(); ctx.moveTo(290, y); ctx.lineTo(950, y); ctx.stroke(); });
-      ctx.fillStyle = '#8A5A32'; [[300, 1218], [940, 1218], [300, 1312], [940, 1312]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fill(); });
-      drawLabel(ctx, T.phrase, 620, 1266, 580, 76, '#FFF4DC', '#6B4223');
-      drawSticker(ctx, sticker(2), 150, 1434, 390, { rot: -0.03 });
+      [1232, 1290].forEach((y) => { ctx.beginPath(); ctx.moveTo(280, y); ctx.lineTo(800, y); ctx.stroke(); });
+      ctx.fillStyle = '#8A5A32'; [[290, 1218], [790, 1218], [290, 1312], [790, 1312]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fill(); });
+      drawLabel(ctx, T.phrase, 540, 1266, 440, 76, '#FFF4DC', '#6B4223');
+      const [coco, bingo] = castFor([9, 0]);
+      place(ctx, coco, 128, 1438, 400, { rot: -0.03 });
+      place(ctx, bingo, 945, 1438, 420, { rot: 0.03 });
     },
   },
 
   // ───────────── 7. Polaroid ─────────────
   {
-    id: 'polaroid', name: 'Polaroid', emoji: '📷',
+    id: 'polaroid', name: 'Polaroid',
     draw(ctx, T) {
       const win = { x: 70, y: 70, w: 940, h: 1030, r: 10 };
       windowFrame(ctx, W, H, win, '#FFFDF7');
@@ -184,18 +208,20 @@ export const FRAMES = [
         ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = 'rgba(255,214,102,.82)'; rr(ctx, -80, -28, 160, 56, 6); ctx.fill();
         ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fillRect(-80, -8, 160, 8); ctx.restore();
       });
-      drawLabel(ctx, T.phrase, 470, 1214, 720, 96, C.navy, null, 600);
+      drawLabel(ctx, T.phrase, 540, 1210, 560, 96, C.navy, null, 600);
       ctx.fillStyle = '#9A8A78'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = font(40, 500);
-      ctx.fillText(T.date + '  ·  ' + T.nick, 470, 1308);
-      heart(ctx, 300, 1372, 36, C.pink, -0.2); heart(ctx, 640, 1372, 36, C.pink, 0.2); star(ctx, 470, 1372, 24, C.sun);
+      ctx.fillText(T.date + '  ·  ' + T.nick, 540, 1304);
+      heart(ctx, 400, 1372, 34, C.pink, -0.2); heart(ctx, 680, 1372, 34, C.pink, 0.2); star(ctx, 540, 1372, 24, C.sun);
       sparkle(ctx, 120, 1250, 26, C.sun); sparkle(ctx, 990, 1160, 22, C.sky);
-      drawSticker(ctx, sticker(2), 955, 1432, 300, { rot: 0.07 });
+      const [bingo, bluey] = castFor([0, 1]);
+      place(ctx, bingo, 128, 1438, 330, { rot: -0.06 });
+      place(ctx, bluey, 952, 1438, 335, { rot: 0.06 });
     },
   },
 
   // ───────────── 8. Estrellas ─────────────
   {
-    id: 'estrellas', name: 'Estrellas', emoji: '⭐',
+    id: 'estrellas', name: 'Estrellas',
     draw(ctx, T) {
       const win = { x: 58, y: 58, w: 964, h: 1090, r: 130 };
       const g = ctx.createLinearGradient(0, 0, W, H);
@@ -216,27 +242,34 @@ export const FRAMES = [
       ctx.globalCompositeOperation = 'destination-out'; ctx.beginPath(); ctx.arc(176, 112, 54, 0, Math.PI * 2); ctx.fill();
       ctx.globalCompositeOperation = 'source-over';
       star(ctx, 760, 120, 24, '#fff', -0.3); star(ctx, 330, 60, 18, '#FFD166', 0.3); star(ctx, 1000, 330, 22, '#FFB3D1', 0.2);
-      ribbon(ctx, 450, 1286, 660, 126, '#E8B931', T.phrase, { textColor: '#27315F', outline: false });
+      ribbon(ctx, 540, 1286, 560, 126, '#E8B931', T.phrase, { textColor: '#27315F', outline: false });
+      sparkle(ctx, 300, 1394, 20, '#FFE08A'); sparkle(ctx, 780, 1394, 20, '#FFE08A');
       ctx.fillStyle = '#FFE08A'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = font(36, 600);
-      ctx.fillText('✦  ' + T.date + '  ✦', 450, 1394);
+      ctx.fillText(T.date, 540, 1394);
       ageBadge(ctx, 940, 168, 92, { bg: '#FFE08A', ring: '#FF8FB1', text: T.age, label: T.ageLabel });
-      drawSticker(ctx, sticker(0), 905, 1432, 360, { rot: 0.03 });
+      const [muffin, bingo, socks] = castFor([4, 0, 5]);
+      place(ctx, socks, 100, 440, 230, { rot: -0.08 });
+      place(ctx, muffin, 125, 1438, 390, { rot: -0.03 });
+      place(ctx, bingo, 945, 1438, 420, { rot: 0.03 });
     },
   },
 
-  // ───────────── 9. Minimal ─────────────
+  // ───────────── 9. Sencillo ─────────────
   {
-    id: 'minimal', name: 'Sencillo', emoji: '🤍',
+    id: 'minimal', name: 'Sencillo',
     draw(ctx, T) {
       windowFrame(ctx, W, H, { x: 22, y: 22, w: W - 44, h: H - 44, r: 40 }, '#fff');
       ctx.save();
-      const w = 760, h = 116, x = (W - w) / 2, y = H - 218;
+      const w = 600, h = 116, x = (W - w) / 2, y = H - 218;
       ctx.shadowColor = 'rgba(0,0,0,.28)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
       ctx.fillStyle = 'rgba(255,255,255,.94)'; rr(ctx, x, y, w, h, h / 2); ctx.fill(); ctx.restore();
-      paw(ctx, x + 70, y + h / 2, 44, C.coral, -0.3);
-      heart(ctx, x + w - 70, y + h / 2, 44, C.pink, 0.2);
-      drawLabel(ctx, T.phrase, W / 2, y + h / 2 + 3, w - 230, 70, C.navy, null);
+      paw(ctx, x + 62, y + h / 2, 40, C.coral, -0.3);
+      heart(ctx, x + w - 62, y + h / 2, 40, C.pink, 0.2);
+      drawLabel(ctx, T.phrase, W / 2, y + h / 2 + 3, w - 200, 70, C.navy, null);
       heart(ctx, 92, 92, 40, '#fff', -0.3); star(ctx, W - 92, 92, 32, '#fff', 0.3);
+      const [bingo, bluey] = castFor([0, 1]);
+      place(ctx, bingo, 118, 1432, 330, { rot: -0.04 });
+      place(ctx, bluey, 962, 1432, 335, { rot: 0.04 });
     },
   },
 ];

@@ -9,6 +9,7 @@
     @font-face { font-family: 'Fredoka'; src: url('fonts/fredoka-latin-wght-normal.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
     :root { --navy: #27315F; --coral: #FF7A59; --cream: #FFF4DC; --ink: #3B2A25; }
     * { box-sizing: border-box; }
+    .icon { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.22em; }
     body { margin: 0; overflow-x: hidden; font-family: 'Fredoka', 'Arial Rounded MT Bold', system-ui, sans-serif; background: #e9dfc9; color: var(--ink); }
 
     .tools { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; justify-content: center; padding: .8rem; background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,.12); }
@@ -35,24 +36,26 @@
     }
     .bunting { position: absolute; top: 0; left: 0; width: 100%; height: 150px; }
     .dots { position: absolute; inset: 0; pointer-events: none; }
-    .content { position: relative; z-index: 2; margin-top: 150px; display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; padding: 0 60px; }
-    .kicker { background: #fff; color: #E5593A; font-weight: 600; letter-spacing: .06em; padding: 6px 20px; border-radius: 999px; box-shadow: 0 3px 0 #EBD9B4; font-size: 20px; }
-    h1 { margin: 0; font-size: 78px; line-height: .95; color: var(--navy); font-weight: 700; }
+    .content { position: relative; z-index: 2; margin-top: 120px; display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; padding: 0 60px; }
+    .kicker { background: #fff; color: var(--navy); font-weight: 700; letter-spacing: .14em; padding: 4px 20px; border-radius: 999px; box-shadow: 0 3px 0 #EBD9B4; font-size: 18px; text-transform: uppercase; }
+    .tiles { display: flex; gap: 10px; }
+    .tiles i { width: 62px; height: 62px; border-radius: 18px; display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 42px; color: #fff; background: var(--c); text-shadow: 0 2px 0 rgba(0,0,0,.16); box-shadow: inset 0 -6px 0 rgba(0,0,0,.14), inset 0 5px 0 rgba(255,255,255,.3), 0 8px 12px rgba(40,50,100,.22); }
+    h1 { margin: 0; font-size: 68px; line-height: .95; color: var(--navy); font-weight: 700; }
     h1 span { color: var(--coral); }
     .sub { margin: 0; font-size: 28px; font-weight: 500; color: #5b4636; }
 
     .qr-card { position: relative; margin-top: 6px; padding: 26px; background: #fff; border-radius: 40px; border: 14px solid var(--coral); box-shadow: 0 0 0 8px #fff, 0 18px 30px rgba(80,50,20,.25); }
-    .qr-card svg { display: block; width: 400px; height: 400px; }
-    .qr-card .corner { position: absolute; font-size: 44px; }
+    .qr-card svg.qr { display: block; width: 380px; height: 380px; }
+    .qr-card .corner { position: absolute; width: 60px; height: 60px; padding: 13px; border-radius: 50%; background: #fff; box-shadow: 0 4px 0 #EBD9B4, 0 8px 14px rgba(80,50,20,.2); stroke-width: 2.2; }
     .steps { margin: 6px 0 0; font-size: 26px; font-weight: 600; color: var(--navy); }
     .steps small { display: block; font-weight: 500; font-size: 20px; color: #7a6652; margin-top: 4px; }
     .url { font-size: 17px; color: #8a735f; word-break: break-all; max-width: 640px; }
 
-    .pup { position: absolute; z-index: 1; bottom: -6px; filter: drop-shadow(0 10px 10px rgba(80,50,20,.25)); }
-    .pup svg { width: 100%; height: auto; display: block; }
-    .pup.l { left: 14px; width: 200px; transform: rotate(-4deg); }
-    .pup.r { right: 14px; width: 190px; transform: rotate(4deg); }
-    .age { position: absolute; z-index: 3; top: 170px; right: 54px; width: 130px; height: 130px; border-radius: 50%; background: #FFC93C; color: var(--navy); display: grid; place-content: center; line-height: .9; box-shadow: 0 0 0 8px var(--coral), 0 0 0 12px #fff, 0 12px 20px rgba(80,50,20,.28); transform: rotate(12deg); }
+    .pup { position: absolute; z-index: 1; bottom: -26px; filter: drop-shadow(0 10px 10px rgba(80,50,20,.25)); }
+    .pup img { width: 100%; height: auto; display: block; }
+    .pup.l { left: -34px; width: 290px; transform: rotate(-3deg); }
+    .pup.r { right: -34px; width: 290px; transform: rotate(3deg); }
+    .age { position: absolute; z-index: 3; top: 162px; right: 44px; width: 130px; height: 130px; border-radius: 50%; background: #FFC93C; color: var(--navy); display: grid; place-content: center; line-height: .9; box-shadow: 0 0 0 8px var(--coral), 0 0 0 12px #fff, 0 12px 20px rgba(80,50,20,.28); transform: rotate(12deg); }
     .age b { font-size: 70px; } .age small { font-size: 18px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
 
     @media print {
@@ -70,9 +73,9 @@
   <div class="tools">
     <label for="url">Dirección de la página:</label>
     <input id="url" type="url" placeholder="https://tu-fiesta.vercel.app/" inputmode="url" autocomplete="off">
-    <button id="btn-print" type="button">🖨️ Imprimir</button>
-    <button id="btn-png" type="button" class="alt">⬇️ Descargar QR (PNG)</button>
-    <p class="tips">Pega aquí la dirección final de la página (la que te da Cloudflare). Imprime en tamaño Carta; en el diálogo desactiva «Encabezados y pies de página».</p>
+    <button id="btn-print" type="button"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-printer"/></svg> Imprimir</button>
+    <button id="btn-png" type="button" class="alt"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-download"/></svg> Descargar QR (PNG)</button>
+    <p class="tips">Pega aquí la dirección final de la página (la que te da Vercel). Imprime en tamaño Carta; en el diálogo desactiva «Encabezados y pies de página».</p>
   </div>
 
   <div class="stage"><div class="sheet-wrap" id="sheet-wrap"><div class="sheet-box" id="sheet-box">
@@ -81,28 +84,28 @@
       <svg class="dots" viewBox="0 0 816 1056" aria-hidden="true" id="dots"></svg>
       <div class="age"><b id="age-n">1</b><small id="age-l">añito</small></div>
       <div class="content">
-        <div class="kicker" id="kicker">🐾 FIESTA DE BINGO 🐾</div>
-        <h1 id="title">¡Fiesta de<br><span>Camila</span>!</h1>
-        <p class="sub">Escanea y tómate una foto 📸</p>
+        <div class="kicker" id="kicker">Fiesta de</div>
+        <div class="tiles" id="tiles" aria-label="Bingo"></div>
+        <h1 id="title">¡Camila<br><span>cumple 1 añito!</span></h1>
+        <p class="sub">Escanea y tómate una foto <svg class="icon" aria-hidden="true"><use href="icons.svg#i-camera"/></svg></p>
         <div class="qr-card" id="qr-card">
-          <span class="corner" style="left:-34px;top:-30px">🎈</span>
-          <span class="corner" style="right:-34px;top:-30px">⭐</span>
-          <span class="corner" style="left:-30px;bottom:-30px">🎉</span>
-          <span class="corner" style="right:-30px;bottom:-30px">🐾</span>
+          <svg class="icon corner" style="left:-34px;top:-30px;color:#FF7A59" aria-hidden="true"><use href="icons.svg#i-party-popper"/></svg>
+          <svg class="icon corner" style="right:-34px;top:-30px;color:#E8A900;fill:#FFC93C" aria-hidden="true"><use href="icons.svg#i-star"/></svg>
+          <svg class="icon corner" style="left:-30px;bottom:-30px;color:#2B8FD6" aria-hidden="true"><use href="icons.svg#i-gift"/></svg>
+          <svg class="icon corner" style="right:-30px;bottom:-30px;color:#E0527F;fill:#FF8FB1" aria-hidden="true"><use href="icons.svg#i-heart"/></svg>
           <div id="qr"></div>
         </div>
         <p class="steps">Apunta la cámara de tu celular al código<small>Toma fotos y videos con los marcos de la fiesta y llévatelos a casa</small></p>
         <p class="url" id="url-text"></p>
       </div>
-      <div class="pup l" id="pup-l"></div>
-      <div class="pup r" id="pup-r"></div>
+      <div class="pup l"><img src="characters/personaje-1.png" alt="" onerror="this.remove()"></div>
+      <div class="pup r"><img src="characters/personaje-2.png" alt="" onerror="this.remove()"></div>
     </div>
   </div></div></div>
 
   <script src="vendor/qrcode.js"></script>
   <script type="module">
     import { CONFIG, ageText } from './js/config.js';
-    import { PUPS, pupSvg } from './js/art.js';
 
     const party = CONFIG.party;
     const $ = (s) => document.querySelector(s);
@@ -110,11 +113,10 @@
     // textos
     $('#age-n').textContent = party.age;
     $('#age-l').textContent = party.age === 1 ? 'añito' : 'años';
-    $('#kicker').textContent = `🐾 FIESTA DE ${party.theme.toUpperCase()} 🐾`;
-    $('#title').innerHTML = `¡Fiesta de<br><span>${party.name}</span>!`;
+    const tileColors = ['#FF5A5F', '#FFB020', '#2FA8E0', '#3FB47A', '#9B7FE0'];
+    $('#tiles').innerHTML = party.theme.toUpperCase().split('').map((l, i) => `<i style="--c:${tileColors[i % tileColors.length]}">${l}</i>`).join('');
+    $('#title').innerHTML = `¡${party.name}<br><span>cumple ${ageText(party.age)}!</span>`;
     document.title = `Tarjeta QR · Fiesta de ${party.name}`;
-    $('#pup-l').innerHTML = pupSvg(PUPS.cami, 300);
-    $('#pup-r').innerHTML = pupSvg(PUPS.choco, 300);
 
     // banderines (SVG)
     const colors = ['#FF7A59', '#FFC93C', '#5BC0EB', '#7BD8A4', '#FF8FB1', '#B79CED'];
@@ -149,6 +151,7 @@
       qr.make();
       current = qr;
       $('#qr').innerHTML = qr.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
+      $('#qr svg').classList.add('qr');
       $('#qr svg').setAttribute('shape-rendering', 'crispEdges');
       $('#url-text').textContent = text.replace(/^https?:\/\//, '');
       localStorage.setItem('camifest.qrUrl', text);

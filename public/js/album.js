@@ -1,7 +1,7 @@
 // Álbum de la fiesta: cuadrícula con miniaturas + visor. Se actualiza solo mientras está abierto.
 
 import { api } from './api.js';
-import { $, toast } from './util.js';
+import { $, toast, icon } from './util.js';
 import { saveToDevice, shareFile, downloadBlob } from './share.js';
 
 const POLL_MS = 25000;
@@ -75,7 +75,7 @@ function render() {
     img.loading = 'lazy'; img.decoding = 'async'; img.alt = item.kind === 'video' ? 'Video de la fiesta' : 'Foto de la fiesta';
     img.src = item.thumbUrl || item.url;
     el.appendChild(img);
-    if (item.kind === 'video') { const p = document.createElement('span'); p.className = 'play'; p.textContent = '▶'; el.appendChild(p); }
+    if (item.kind === 'video') { const p = document.createElement('span'); p.className = 'play'; p.innerHTML = icon('play'); el.appendChild(p); }
     el.addEventListener('click', () => openLightbox(A.items.findIndex((i) => i.key === item.key)));
     grid.prepend(el);
     A.tiles.set(item.key, el);
@@ -130,7 +130,7 @@ async function saveCurrent(share) {
       if (r === 'unsupported') { downloadBlob(blob, name); toast('Tu navegador no puede compartir desde aquí; lo descargamos.'); }
     } else {
       const r = await saveToDevice(blob, name);
-      if (r === 'downloaded') toast('¡Listo! Búscalo en tus descargas o galería 🎉');
+      if (r === 'downloaded') toast('¡Listo! Búscalo en tus descargas o galería.');
     }
   } catch (e) {
     console.warn('[camifest] descarga del álbum falló:', e);

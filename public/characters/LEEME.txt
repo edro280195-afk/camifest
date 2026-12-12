@@ -1,19 +1,41 @@
-PERSONAJES PROPIOS (OPCIONAL)
-=============================
+PERSONAJES DE LA FIESTA
+=======================
 
-Los marcos traen 4 mascotas originales dibujadas por código (perritos con gorro de fiesta).
-Si quieres reemplazarlas por tus propias imágenes, copia aquí hasta 4 archivos PNG con fondo
-transparente con estos nombres exactos:
+Los marcos usan hasta 10 personajes. Cada uno es un archivo PNG con fondo transparente que
+se copia en esta carpeta con un nombre exacto. No hace falta tocar código: al subir la
+carpeta "public" (o hacer push a GitHub, si usas Vercel) aparecen solos.
 
-  personaje-1.png   → reemplaza a la perrita cumpleañera (la principal; sale en 4 marcos)
-  personaje-2.png   → reemplaza al perrito café (sale en 2 marcos)
-  personaje-3.png   → reemplaza a la perrita crema (sale en 3 marcos)
-  personaje-4.png   → reemplaza al perrito blanco con mancha (sale en 1 marco)
+  personaje-1.png    Bingo     (la principal; sale en casi todos los marcos)
+  personaje-2.png    Bluey
+  personaje-3.png    Chilli    (mamá)
+  personaje-4.png    Bandit    (papá)
+  personaje-5.png    Muffin
+  personaje-6.png    Socks
+  personaje-7.png    Rusty
+  personaje-8.png    Lucky
+  personaje-9.png    Honey
+  personaje-10.png   Coco
+
+Descarga (sitio oficial de la serie, página de personajes de bluey.tv):
+
+  personaje-1.png    https://www.bluey.tv/wp-content/uploads/2023/07/B2.png
+  personaje-2.png    https://www.bluey.tv/wp-content/uploads/2023/07/Bluey.png
+  personaje-3.png    https://www.bluey.tv/wp-content/uploads/2023/07/Chilli.png
+  personaje-4.png    https://www.bluey.tv/wp-content/uploads/2023/07/Bandit.png
+  personaje-5.png    https://www.bluey.tv/wp-content/uploads/2023/07/Muffin-1.png
+  personaje-6.png    https://www.bluey.tv/wp-content/uploads/2023/07/Socks-1.png
+  personaje-7.png    https://www.bluey.tv/wp-content/uploads/2023/07/Rusty-1.png
+  personaje-8.png    https://www.bluey.tv/wp-content/uploads/2023/07/LUCKY.png
+  personaje-9.png    https://www.bluey.tv/wp-content/uploads/2023/07/Honey.png
+  personaje-10.png   https://www.bluey.tv/wp-content/uploads/2023/07/Coco.png
 
 Reglas:
-  - Solo PNG con fondo transparente, de pie y de frente. Con ~600 px de alto sobra.
-  - Si un archivo no existe, se usa la mascota original en ese lugar.
-  - No hace falta tocar código: al volver a subir la carpeta "public" a Cloudflare, aparecen solos.
-  - Usa solo imágenes que tengas derecho a usar (por ejemplo, arte descargado de la página
-    oficial de la serie para uso personal en una fiesta privada, o fotos/ilustraciones tuyas).
+  - Solo PNG con fondo transparente, de pie y de frente.
+  - Si falta un archivo, ese lugar lo ocupa otro personaje de los que sí están cargados
+    (nunca el mismo dos veces en un marco). Si no hay ninguno, se dibuja una mascota original.
+  - Los marcos se arman con 2 a 4 personajes cada uno.
+  - Al cargar, la página recorta el espacio vacío, quita la sombra gris pegada a los pies
+    y les pone un contorno blanco tipo calcomanía.
+  - Usa solo imágenes que tengas derecho a usar (por ejemplo, arte de la página oficial de
+    la serie para uso personal en una fiesta privada, o fotos e ilustraciones tuyas).
     Si publicas la página, el uso y los derechos de esas imágenes son tu responsabilidad.

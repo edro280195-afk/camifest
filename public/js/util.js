@@ -1,6 +1,12 @@
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Espera hasta el instante `t` (de performance.now()): así los conteos no acumulan retraso. */
+export const sleepUntil = (t) => sleep(Math.max(0, t - performance.now()));
+
+/** Íconos SVG (Lucide) del archivo icons.svg. */
+export const icon = (name, cls = 'icon') => `<svg class="${cls}" aria-hidden="true" focusable="false"><use href="icons.svg#i-${name}"/></svg>`;
+export function setIcon(el, name) { el?.querySelector('use')?.setAttribute('href', `icons.svg#i-${name}`); }
 
 export const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 

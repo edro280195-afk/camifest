@@ -1,0 +1,19 @@
+Librerías de terceros incluidas en esta carpeta y en public/
+
+1) canvas-confetti 1.9.4 (vendor/confetti.module.js)
+   Copyright (c) 2020, Kiril Vatev. Licencia ISC.
+   https://github.com/catdad/canvas-confetti
+
+2) Lucide (public/icons.svg: solo los íconos usados)
+   Copyright (c) Lucide Contributors. Licencia ISC.
+   https://lucide.dev
+
+3) qrcode-generator (vendor/qrcode.js)
+   Copyright (c) Kazuhiko Arase. Licencia MIT.
+   https://github.com/kazuhikoarase/qrcode-generator
+
+4) Fredoka (fonts/). Licencia SIL Open Font License 1.1: ver fonts/FREDOKA-OFL-LICENSE.txt
+
+Permiso ISC: se concede permiso para usar, copiar, modificar y distribuir este software con cualquier
+fin, con o sin cargo, siempre que se conserve el aviso de derechos de autor y este aviso de permiso.
+EL SOFTWARE SE ENTREGA "TAL CUAL", SIN GARANTÍA DE NINGÚN TIPO.

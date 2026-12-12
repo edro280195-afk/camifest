@@ -3,12 +3,12 @@
 export const PHOTO_W = 1080, PHOTO_H = 1440;
 export const VIDEO_W = 720, VIDEO_H = 960;
 
-/** Dibuja `source` cubriendo todo el destino (como object-fit: cover), con espejo opcional. */
-export function drawCover(ctx, source, dw, dh, mirror = false) {
+/** Dibuja `source` cubriendo todo el destino (como object-fit: cover), con espejo y zoom digital opcionales. */
+export function drawCover(ctx, source, dw, dh, mirror = false, zoom = 1) {
   const sw = source.videoWidth || source.naturalWidth || source.width;
   const sh = source.videoHeight || source.naturalHeight || source.height;
   if (!sw || !sh) return;
-  const scale = Math.max(dw / sw, dh / sh), rw = sw * scale, rh = sh * scale;
+  const scale = Math.max(dw / sw, dh / sh) * Math.max(1, zoom), rw = sw * scale, rh = sh * scale;
   ctx.save();
   if (mirror) { ctx.translate(dw, 0); ctx.scale(-1, 1); }
   ctx.drawImage(source, (dw - rw) / 2, (dh - rh) / 2, rw, rh);
@@ -27,18 +27,18 @@ async function makeThumb(canvas) {
 }
 
 /** Una foto: cámara + marco. */
-export async function capturePhoto({ source, mirror, overlay }) {
+export async function capturePhoto({ source, mirror, overlay, zoom = 1 }) {
   const canvas = newCanvas(PHOTO_W, PHOTO_H);
   const ctx = canvas.getContext('2d', { alpha: false });
-  drawCover(ctx, source, PHOTO_W, PHOTO_H, mirror);
+  drawCover(ctx, source, PHOTO_W, PHOTO_H, mirror, zoom);
   ctx.drawImage(overlay, 0, 0, PHOTO_W, PHOTO_H);
   return { blob: await toBlob(canvas), thumbBlob: await makeThumb(canvas), mime: 'image/jpeg', ext: 'jpg', canvas };
 }
 
 /** Toma una imagen fija (sin marco) para armar el collage. */
-export function grabStill({ source, mirror, w = PHOTO_W / 2, h = PHOTO_H / 2 }) {
+export function grabStill({ source, mirror, zoom = 1, w = PHOTO_W / 2, h = PHOTO_H / 2 }) {
   const canvas = newCanvas(w, h);
-  drawCover(canvas.getContext('2d', { alpha: false }), source, w, h, mirror);
+  drawCover(canvas.getContext('2d', { alpha: false }), source, w, h, mirror, zoom);
   return canvas;
 }
 
@@ -77,7 +77,7 @@ export function pickVideoMime() {
  * Graba cámara + marco en un lienzo y lo convierte en video.
  * Devuelve { stop(): Promise<resultado>, cancel() }.
  */
-export function startVideoRecording({ source, mirror, overlay, audioTrack, maxMs, onTick }) {
+export function startVideoRecording({ source, mirror, overlay, audioTrack, maxMs, onTick, getZoom = () => 1 }) {
   const canvas = newCanvas(VIDEO_W, VIDEO_H);
   const ctx = canvas.getContext('2d', { alpha: false });
   const small = newCanvas(VIDEO_W, VIDEO_H);
@@ -88,7 +88,7 @@ export function startVideoRecording({ source, mirror, overlay, audioTrack, maxMs
 
   const draw = () => {
     if (!running) return;
-    drawCover(ctx, source, VIDEO_W, VIDEO_H, mirror);
+    drawCover(ctx, source, VIDEO_W, VIDEO_H, mirror, getZoom());
     ctx.drawImage(small, 0, 0);
     const elapsed = performance.now() - t0;
     if (!thumbTaken && elapsed > 700) { thumbTaken = true; makeThumb(canvas).then((b) => { thumbBlob = b; }); }

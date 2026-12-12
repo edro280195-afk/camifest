@@ -1,10 +1,11 @@
 // Camifest · Fotomatón de la fiesta. Controlador principal.
 
+import confetti from '../vendor/confetti.module.js';
 import { CONFIG, fillPhrase, ageText } from './config.js';
-import { $, $$, sleep, toast, haptic, beep, shutterSound, tadaSound, sound, stamp, formatClock, isIOS } from './util.js';
-import { loadMascots, loadCustomStickers, PUPS, pupSvg } from './art.js';
+import { $, $$, sleep, sleepUntil, toast, haptic, beep, shutterSound, tadaSound, sound, stamp, formatClock, isIOS, setIcon } from './util.js';
+import { loadMascots, loadCustomStickers } from './art.js';
 import { FRAMES, buildTheme, renderFrame, W as FW, H as FH } from './frames.js';
-import { Camera } from './camera.js';
+import { Camera, permissionState } from './camera.js';
 import { capturePhoto, grabStill, composeCollage, startVideoRecording, pickVideoMime } from './capture.js';
 import { saveToDevice, shareFile, downloadBlob } from './share.js';
 import { api } from './api.js';
@@ -12,6 +13,16 @@ import { initAlbum, startAlbum, stopAlbum } from './album.js';
 
 const party = CONFIG.party;
 const params = new URLSearchParams(location.search);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PARTY_COLORS = ['#FF7A59', '#FFC93C', '#5BC0EB', '#7BD8A4', '#FF8FB1', '#B79CED', '#ffffff'];
+const BINGO_COLORS = ['#FF5A5F', '#FFB020', '#2FA8E0', '#3FB47A', '#9B7FE0'];
+
+function loadTimer() {
+  const saved = localStorage.getItem('camifest.timer');
+  if (saved !== null && CONFIG.timerOptions.includes(Number(saved))) return Number(saved);
+  if (localStorage.getItem('camifest.countdown') === 'off') return 0; // ajuste de la versión anterior
+  return CONFIG.defaultTimer;
+}
 
 const S = {
   screen: 'welcome',
@@ -19,7 +30,9 @@ const S = {
   phraseIndex: 0,
   customPhrase: null,
   mode: 'photo',
-  countdownOn: localStorage.getItem('camifest.countdown') !== 'off',
+  timer: loadTimer(),   // 0 = desactivado, 3 o 5 segundos
+  zoom: 1,
+  zooming: false,
   still: null,          // imagen de la galería (en vez de la cámara)
   busy: false,
   cancelled: false,
@@ -31,6 +44,7 @@ if (S.frameIndex >= FRAMES.length) S.frameIndex = 0;
 
 const video = $('#video');
 const overlay = $('#overlay');
+const stage = $('#stage');
 const cam = new Camera(video);
 cam.demo = S.demo;
 
@@ -39,34 +53,103 @@ cam.demo = S.demo;
 const ready = (async () => {
   try { await document.fonts.load('700 48px Fredoka'); await document.fonts.load('500 24px Fredoka'); } catch { /* usa la fuente de respaldo */ }
   await loadMascots();
-  buildFrameStrip();
   buildPhraseSheet();
   refreshOverlay();
 })();
 
-// Los personajes propios (characters/personaje-N.png) pesan más: se cargan después y se redibujan los marcos.
+// Los personajes (characters/personaje-N.png) pesan más: se cargan después y se redibujan los marcos.
 ready.then(() => loadCustomStickers()).then((found) => {
   if (!found) return;
-  buildFrameStrip();
+  if (stripBuilt) buildFrameStrip();
   refreshOverlay();
 });
 
+// ───────────────────────── bienvenida ─────────────────────────
+
+function buildBunting() {
+  const colors = ['#FF7A59', '#FFC93C', '#5BC0EB', '#7BD8A4', '#FF8FB1', '#B79CED'];
+  const n = 11, p0 = [-10, 4], p1 = [200, 70], p2 = [410, 4];
+  const pt = (t) => [0, 1].map((k) => (1 - t) ** 2 * p0[k] + 2 * (1 - t) * t * p1[k] + t * t * p2[k]);
+  let flags = '';
+  for (let i = 0; i < n; i++) {
+    const a = pt((i + 0.12) / n), b = pt((i + 0.88) / n), m = pt((i + 0.5) / n);
+    flags += `<path d="M${a[0].toFixed(1)} ${a[1].toFixed(1)} L${b[0].toFixed(1)} ${b[1].toFixed(1)} L${m[0].toFixed(1)} ${(m[1] + 30).toFixed(1)}Z" fill="${colors[i % colors.length]}"/>`;
+  }
+  return `<svg viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true"><path d="M${p0} Q${p1} ${p2}" fill="none" stroke="#7a6350" stroke-width="2"/>${flags}</svg>`;
+}
+
+function buildFloaters() {
+  const box = $('#floaters');
+  const balloons = [
+    { x: 5, w: 44, c: '#FF7A59', t: 19, d: -3 }, { x: 21, w: 34, c: '#5BC0EB', t: 24, d: -10 }, { x: 40, w: 28, c: '#FFC93C', t: 28, d: -16 },
+    { x: 61, w: 32, c: '#FF8FB1', t: 22, d: -7 }, { x: 78, w: 46, c: '#7BD8A4', t: 26, d: -13 }, { x: 91, w: 30, c: '#B79CED', t: 21, d: -19 },
+  ];
+  const balls = [
+    { l: 'B', x: 3, y: 30, s: 40, c: '#FF5A5F', cd: '#C23B40', t: 5.2, d: 0 }, { l: 'I', x: 84, y: 25, s: 36, c: '#FFB020', cd: '#B87400', t: 4.6, d: -1.3 },
+    { l: 'N', x: 8, y: 58, s: 34, c: '#2FA8E0', cd: '#1B78A8', t: 5.8, d: -2.2 }, { l: 'G', x: 86, y: 52, s: 42, c: '#3FB47A', cd: '#267A52', t: 5, d: -0.7 },
+    { l: 'O', x: 74, y: 70, s: 30, c: '#9B7FE0', cd: '#6A4FB0', t: 6.1, d: -3 },
+  ];
+  const stars = [[14, 12], [30, 8], [52, 14], [70, 9], [90, 14], [18, 44], [80, 40], [50, 4]];
+  const parts = [];
+  balloons.forEach((b) => parts.push(`<i class="balloon" style="--x:${b.x}%;--w:${b.w}px;--c:${b.c};--t:${b.t}s;--d:${b.d}s"></i>`));
+  balls.forEach((b) => parts.push(`<i class="ball" style="--x:${b.x}%;--y:${b.y}%;--s:${b.s}px;--c:${b.c};--cd:${b.cd};--t:${b.t}s;--d:${b.d}s">${b.l}</i>`));
+  stars.forEach(([x, y], i) => parts.push(`<i class="twinkle" style="--x:${x}%;--y:${y}%;--s:${12 + (i % 3) * 5}px;--c:${i % 2 ? '#fff' : '#FFE08A'};--t:${2.6 + (i % 4) * 0.5}s;--d:${-i * 0.6}s"></i>`));
+  box.innerHTML = parts.join('');
+}
+
 function fillWelcome() {
-  $('#theme-name').textContent = party.theme;
+  // título: cada letra entra rebotando
+  const text = `¡${party.name} cumple ${ageText(party.age)}!`;
+  const title = $('#hero-title');
+  title.setAttribute('aria-label', text);
+  title.replaceChildren();
+  let i = 0;
+  const words = text.split(' ');
+  words.forEach((word, wi) => {
+    const w = document.createElement('span');
+    w.className = `w${wi === 0 ? ' hl' : wi >= words.length - 2 ? ' hl2' : ''}`;
+    w.setAttribute('aria-hidden', 'true');
+    for (const ch of word) {
+      const c = document.createElement('span');
+      c.className = 'ch'; c.style.setProperty('--i', String(i++)); c.textContent = ch;
+      w.appendChild(c);
+    }
+    title.append(w, ' ');
+  });
+
+  // letras B-I-N-G-O
+  $('#bingo-tiles').innerHTML = 'BINGO'.split('').map((l, k) => `<i style="--c:${BINGO_COLORS[k]};--i:${k}">${l}</i>`).join('');
+
   $('#hero-age').textContent = party.age;
   $('#hero-age-label').textContent = party.age === 1 ? 'añito' : 'años';
-  $('#hero-title').textContent = `¡${party.name} cumple ${ageText(party.age)}!`;
-  $('#hero-pup').innerHTML = pupSvg(PUPS.cami, 420);
-  document.title = `Fotomatón · Fiesta de ${party.name} 🎉`;
+  document.title = `Fotomatón · Fiesta de ${party.name}`;
+  $('#bunting').innerHTML = buildBunting();
+  buildFloaters();
 
-  const deco = $('.bg-deco');
-  const colors = ['#FF7A59', '#FFC93C', '#5BC0EB', '#7BD8A4', '#FF8FB1', '#B79CED'];
-  for (let i = 0; i < 16; i++) {
-    const el = document.createElement('i');
-    const size = 18 + Math.random() * 46;
-    el.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 100}%;width:${size}px;height:${size}px;background:${colors[i % colors.length]};opacity:${0.18 + Math.random() * 0.22};--d:${7 + Math.random() * 6}s;--delay:${-Math.random() * 8}s`;
-    deco.appendChild(el);
+  const img = $('#hero-img');
+  img.addEventListener('error', () => { $('.hero-bounce').hidden = true; $('.hero-badge').style.right = '-6%'; });
+  setTimeout(() => $('.hero-bounce').classList.add('settled'), 1300);
+}
+
+function partyCannons() {
+  if (reduceMotion) return;
+  const base = { colors: PARTY_COLORS, ticks: 260, gravity: 0.9, scalar: 1.05 };
+  confetti({ ...base, particleCount: 70, angle: 60, spread: 65, startVelocity: 55, origin: { x: 0, y: 0.78 } });
+  confetti({ ...base, particleCount: 70, angle: 120, spread: 65, startVelocity: 55, origin: { x: 1, y: 0.78 } });
+}
+
+function celebrate() {
+  const hero = $('#hero'), bounce = $('.hero-bounce');
+  bounce.classList.add('settled');
+  bounce.classList.remove('jump'); void bounce.offsetWidth; bounce.classList.add('jump');
+  setTimeout(() => bounce.classList.remove('jump'), 800);
+  const r = hero.getBoundingClientRect();
+  if (!reduceMotion) {
+    confetti({ colors: PARTY_COLORS, particleCount: 80, spread: 85, startVelocity: 40, ticks: 200,
+      origin: { x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height * 0.3) / innerHeight } });
   }
+  beep(660, 0.08, 0.1, 'triangle'); setTimeout(() => beep(990, 0.12, 0.1, 'triangle'), 90);
+  haptic(15);
 }
 
 function applyApiState() {
@@ -81,8 +164,9 @@ function applyApiState() {
 fillWelcome();
 applyApiState();
 api.init().then(applyApiState);
-initAlbum({ nick: party.nick, onOpenCamera: () => goto('camera') });
+initAlbum({ nick: party.nick, onOpenCamera: () => openCameraFlow() });
 history.replaceState({ screen: 'welcome' }, '');
+setTimeout(partyCannons, 1000);
 
 // ───────────────────────── navegación ─────────────────────────
 
@@ -106,6 +190,27 @@ function back() {
   else goto('welcome', { push: false });
 }
 
+// ───────────────────────── permisos ─────────────────────────
+
+/**
+ * Antes de abrir la cámara por primera vez se explica (con humor) qué permisos vienen.
+ * Si ya están dados, o ya se explicó en esta visita, se entra directo.
+ */
+async function openCameraFlow() {
+  if (S.demo || !Camera.supported) return goto('camera');
+  const [camState, micState] = await Promise.all([permissionState('camera'), permissionState('microphone')]);
+  const seen = sessionStorage.getItem('camifest.perm') === '1';
+  const alreadyOk = camState === 'granted' && micState !== 'prompt';
+  if (alreadyOk || camState === 'denied' || seen) return goto('camera');
+  return goto('permissions');
+}
+
+function acceptPermissionsIntro() {
+  sessionStorage.setItem('camifest.perm', '1');
+  history.replaceState({ screen: 'camera' }, '');
+  goto('camera', { push: false });
+}
+
 // ───────────────────────── cámara ─────────────────────────
 
 let wake = null;
@@ -113,57 +218,111 @@ async function lockScreen() { try { wake = await navigator.wakeLock?.request('sc
 function unlockScreen() { try { wake?.release(); } catch { /* */ } wake = null; }
 
 function layoutStage() {
-  const wrap = $('#stage-wrap'), stage = $('#stage');
-  const w = wrap.clientWidth - 16, h = wrap.clientHeight - 10;
+  const wrap = $('#stage-wrap');
+  const w = wrap.clientWidth, h = wrap.clientHeight;
   if (w <= 0 || h <= 0) return;
   let sw = w, sh = (w * 4) / 3;
   if (sh > h) { sh = h; sw = (h * 3) / 4; }
   stage.style.width = `${Math.floor(sw)}px`;
   stage.style.height = `${Math.floor(sh)}px`;
+  stage.classList.toggle('full', sw >= w - 1 && w < 900);
 }
 new ResizeObserver(layoutStage).observe($('#stage-wrap'));
 window.addEventListener('orientationchange', () => setTimeout(layoutStage, 250));
 
+let camToken = 0;
+
 async function enterCamera() {
+  const token = ++camToken;
   await ready;
   layoutStage();
   hideCamError();
+  closePanels();
   updateModeUI();
+  updateTimerUI();
   if (S.still) { showStill(); return; }
   video.hidden = false; $('#still').hidden = true;
   if (!Camera.supported && !cam.demo) { showCamError('unsupported'); return; }
+  showCamWait(!cam.demo);
   try {
     await cam.start();
+    if (token !== camToken || S.screen !== 'camera') { cam.stop(); return; } // se salió mientras se pedía el permiso
+    S.zoom = 1;
     applyCamUI();
     lockScreen();
   } catch (e) {
+    if (token !== camToken) return;
     console.warn('[camifest] cámara:', e);
-    showCamError(e);
+    await showCamError(e);
+  } finally {
+    if (token === camToken) showCamWait(false);
   }
 }
 
 function leaveCamera() {
+  camToken++;
   cancelSequence();
+  closePanels();
   if (S.recording) { S.recording.cancel(); S.recording = null; setRecordingUI(false); }
   cam.stop(); cam.releaseAudio();
+  showCamWait(false);
   unlockScreen();
 }
 
 function applyCamUI() {
   video.classList.toggle('mirror', cam.mirror);
-  $('#btn-flip').hidden = !cam.canFlip || !!S.still;
+  $('#btn-flip').classList.toggle('is-ghost', !cam.canFlip || !!S.still);
+  applyZoomUI();
 }
 
-function showCamError(err) {
+function showCamWait(on) {
+  let el = $('#cam-wait');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'cam-wait'; el.className = 'cam-wait';
+    el.innerHTML = '<span class="spinner"></span><p>Toca <b>Permitir</b> cuando tu celular pregunte, así Bingo puede verte.</p>';
+    stage.appendChild(el);
+  }
+  el.hidden = !on;
+}
+
+const platformSteps = () => {
+  if (isIOS) return [
+    'Toca el botón «aA» que está junto a la dirección, arriba en Safari.',
+    'Elige «Ajustes del sitio web».',
+    'En Cámara y Micrófono elige «Permitir».',
+    'Regresa aquí y toca «Intentar de nuevo».',
+  ];
+  if (/Android/i.test(navigator.userAgent)) return [
+    'Toca el candado (o el ícono de ajustes) junto a la dirección.',
+    'Entra a «Permisos».',
+    'Activa la Cámara y el Micrófono.',
+    'Regresa aquí y toca «Intentar de nuevo».',
+  ];
+  return [
+    'Haz clic en el candado que está junto a la dirección.',
+    'Activa la Cámara y el Micrófono para este sitio.',
+    'Toca «Intentar de nuevo» (si hace falta, recarga la página).',
+  ];
+};
+
+async function showCamError(err) {
   const name = typeof err === 'string' ? err : err?.name;
   const box = $('#cam-error');
   let title = 'No pudimos abrir la cámara', text = 'Puedes intentarlo otra vez o usar una foto de tu galería.';
+  let steps = null;
   if (name === 'unsupported') {
     title = 'Este navegador no abre la cámara';
-    text = 'Abre este enlace directamente en Safari (iPhone) o Chrome (Android). Si llegaste desde WhatsApp o una app, toca "Abrir en el navegador".';
+    text = 'Abre este enlace directamente en Safari (iPhone) o Chrome (Android). Si llegaste desde WhatsApp o una app, toca «Abrir en el navegador».';
   } else if (name === 'NotAllowedError' || name === 'SecurityError') {
+    const state = await permissionState('camera');
     title = 'Necesitamos tu permiso';
-    text = 'Toca "Intentar de nuevo" y elige "Permitir" para usar la cámara. Si ya la bloqueaste, actívala en los permisos del sitio del navegador.';
+    if (state === 'prompt') {
+      text = 'Bingo no puede tomarte la foto sin la cámara. Toca «Intentar de nuevo» y elige «Permitir».';
+    } else {
+      text = 'La cámara está bloqueada para esta página. Actívala así y volvemos a la fiesta:';
+      steps = platformSteps();
+    }
   } else if (name === 'NotFoundError' || name === 'OverconstrainedError') {
     title = 'No encontramos una cámara';
     text = 'Este dispositivo no tiene cámara disponible. Puedes usar una foto de tu galería.';
@@ -173,10 +332,41 @@ function showCamError(err) {
   }
   $('#cam-error-title').textContent = title;
   $('#cam-error-text').textContent = text;
+  const list = $('#cam-error-steps');
+  list.hidden = !steps;
+  list.replaceChildren(...(steps ?? []).map((t) => { const li = document.createElement('li'); li.textContent = t; return li; }));
   $('#btn-demo').hidden = !(S.demo || matchMedia('(pointer: fine)').matches);
   box.hidden = false;
 }
 function hideCamError() { $('#cam-error').hidden = true; }
+
+// ───────────────────────── zoom ─────────────────────────
+
+function applyZoomUI() {
+  $('#zoom-pill').hidden = !!S.still;
+  $$('#zoom-pill button').forEach((b) => {
+    const z = Number(b.dataset.zoom);
+    b.classList.toggle('is-active', z === S.zoom);
+    b.classList.toggle('is-unavailable', !cam.canZoom(z));
+  });
+  video.style.setProperty('--zoom', String(cam.digital));
+}
+
+async function onZoom(level) {
+  if (S.still || S.zooming || level === S.zoom) return;
+  if (S.recording && (level < 1 || cam.usingUltra)) { toast('Para cambiar a gran angular, termina de grabar.'); return; }
+  S.zooming = true;
+  try {
+    await cam.setZoom(level);
+    S.zoom = level;
+    applyCamUI();
+    haptic(8);
+  } catch (e) {
+    if (e?.message === 'sin-gran-angular') toast('Este celular no tiene lente gran angular (.5×).');
+    else { console.warn('[camifest] zoom:', e); toast('No se pudo cambiar el zoom.'); try { await cam.start(); S.zoom = 1; applyCamUI(); } catch { /* */ } }
+    applyZoomUI();
+  } finally { S.zooming = false; }
+}
 
 // ───────────────────────── marcos y frases ─────────────────────────
 
@@ -199,19 +389,22 @@ function drawPlaceholder(ctx, w, h) {
   ctx.beginPath(); ctx.ellipse(w / 2, h * 0.8, w * 0.3, h * 0.2, 0, 0, Math.PI * 2); ctx.fill();
 }
 
+let stripBuilt = false;
+
 function buildFrameStrip() {
+  stripBuilt = true;
   const strip = $('#frame-strip');
   strip.replaceChildren();
   FRAMES.forEach((frame, i) => {
     const btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'frame-btn'; btn.setAttribute('role', 'option'); btn.setAttribute('aria-label', `Marco ${frame.name}`);
-    const c = document.createElement('canvas'); c.width = 116; c.height = 154;
+    const c = document.createElement('canvas'); c.width = 124; c.height = 164;
     const ctx = c.getContext('2d');
-    drawPlaceholder(ctx, 116, 154);
-    ctx.drawImage(renderFrame(frame, buildTheme(party, party.nick), 348), 0, 0, 116, 154);
+    drawPlaceholder(ctx, 124, 164);
+    ctx.drawImage(renderFrame(frame, buildTheme(party, party.nick), 372), 0, 0, 124, 164);
     const label = document.createElement('span'); label.textContent = frame.name;
     btn.append(c, label);
-    btn.addEventListener('click', () => selectFrame(i));
+    btn.addEventListener('click', () => { selectFrame(i); scheduleDrawerClose(); });
     strip.appendChild(btn);
   });
   markFrame();
@@ -221,11 +414,45 @@ function markFrame() {
   $$('.frame-btn').forEach((b, i) => b.classList.toggle('is-active', i === S.frameIndex));
 }
 
-function selectFrame(i) {
+function selectFrame(i, { announce = false } = {}) {
   S.frameIndex = i;
   localStorage.setItem('camifest.frame', String(i));
   markFrame(); refreshOverlay(); haptic(10);
   $$('.frame-btn')[i]?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  if (announce) showFrameName(FRAMES[i].name);
+}
+
+let frameNameTimer;
+function showFrameName(name) {
+  const el = $('#frame-name');
+  el.textContent = name; el.classList.add('show');
+  clearTimeout(frameNameTimer);
+  frameNameTimer = setTimeout(() => el.classList.remove('show'), 1100);
+}
+
+function nextFrame(dir) {
+  selectFrame((S.frameIndex + dir + FRAMES.length) % FRAMES.length, { announce: true });
+}
+
+// cajón de marcos (se esconde para que la cámara se vea más grande)
+let drawerTimer;
+const drawerOpen = () => $('#frame-drawer').classList.contains('open');
+
+function toggleFrames(force) {
+  const open = force ?? !drawerOpen();
+  if (open) { closeTimerPop(); if (!stripBuilt) buildFrameStrip(); }
+  $('#frame-drawer').classList.toggle('open', open);
+  $('#btn-frames').classList.toggle('is-on', open);
+  $('#btn-frames').setAttribute('aria-expanded', String(open));
+  clearTimeout(drawerTimer);
+  if (open) {
+    scheduleDrawerClose(6000);
+    requestAnimationFrame(() => $$('.frame-btn')[S.frameIndex]?.scrollIntoView({ inline: 'center', block: 'nearest' }));
+  }
+}
+function scheduleDrawerClose(ms = 3500) {
+  clearTimeout(drawerTimer);
+  drawerTimer = setTimeout(() => toggleFrames(false), ms);
 }
 
 function buildPhraseSheet() {
@@ -244,8 +471,47 @@ function markPhrase() {
   $$('#phrase-list .chip').forEach((c, i) => c.classList.toggle('is-active', S.customPhrase === null && i === S.phraseIndex));
 }
 
-const openPhraseSheet = () => { $('#sheet-phrases').hidden = false; };
+const openPhraseSheet = () => { closePanels(); $('#sheet-phrases').hidden = false; };
 const closePhraseSheet = () => { $('#sheet-phrases').hidden = true; };
+
+// ───────────────────────── temporizador ─────────────────────────
+
+let timerPopTimer;
+const timerPopOpen = () => !$('#timer-pop').hidden;
+
+function closeTimerPop() {
+  clearTimeout(timerPopTimer);
+  $('#timer-pop').hidden = true;
+  $('#btn-timer').setAttribute('aria-expanded', 'false');
+}
+
+function toggleTimerPop() {
+  if (timerPopOpen()) { closeTimerPop(); return; }
+  toggleFrames(false);
+  $('#timer-pop').hidden = false;
+  $('#btn-timer').setAttribute('aria-expanded', 'true');
+  timerPopTimer = setTimeout(closeTimerPop, 5000);
+}
+
+function setTimer(seconds) {
+  S.timer = seconds;
+  localStorage.setItem('camifest.timer', String(seconds));
+  updateTimerUI();
+  closeTimerPop();
+  haptic(10);
+}
+
+function updateTimerUI() {
+  $('#timer-label').textContent = S.timer ? `${S.timer} s` : 'Apagado';
+  setIcon($('#btn-timer'), S.timer ? 'timer' : 'timer-off');
+  $('#btn-timer').classList.toggle('is-on', S.timer > 0);
+  $$('#timer-pop button').forEach((b) => b.setAttribute('aria-checked', String(Number(b.dataset.timer) === S.timer)));
+}
+
+function closePanels() {
+  toggleFrames(false);
+  closeTimerPop();
+}
 
 // ───────────────────────── modos ─────────────────────────
 
@@ -265,18 +531,18 @@ function updateModeUI() {
   const inStill = !!S.still;
   if (inStill) S.mode = 'photo';
   $('#mode-tabs').hidden = inStill;
-  $$('#mode-tabs button').forEach((b) => b.classList.toggle('is-active', b.dataset.mode === S.mode));
+  $$('#mode-tabs button').forEach((b) => {
+    const on = b.dataset.mode === S.mode;
+    b.classList.toggle('is-active', on); b.setAttribute('aria-selected', String(on));
+  });
   const shutter = $('#btn-shutter');
   shutter.dataset.mode = S.mode;
   shutter.setAttribute('aria-label', inStill ? 'Aplicar marco' : { photo: 'Tomar foto', video: 'Grabar video', collage: 'Hacer collage' }[S.mode]);
-  const timerBtn = $('#btn-timer');
-  timerBtn.hidden = inStill || S.mode === 'collage';
-  $('#timer-icon').textContent = S.countdownOn ? '⏱️' : '⚡';
-  $('#timer-label').textContent = S.countdownOn ? `${CONFIG.countdownSeconds} seg` : 'Ya';
-  timerBtn.classList.toggle('is-off', !S.countdownOn);
-  $('#btn-sound').textContent = sound.enabled ? '🔊' : '🔇';
-  $('#btn-gallery').textContent = inStill ? '📷' : '📂';
+  $('#btn-timer').classList.toggle('is-ghost', inStill);
+  setIcon($('#btn-sound'), sound.enabled ? 'volume-2' : 'volume-x');
+  setIcon($('#btn-gallery'), inStill ? 'camera' : 'image-plus');
   $('#btn-gallery').setAttribute('aria-label', inStill ? 'Volver a la cámara' : 'Usar una foto de mi galería');
+  $('#zoom-pill').hidden = inStill;
 }
 
 // ───────────────────────── disparo ─────────────────────────
@@ -290,13 +556,16 @@ function setCountdown(text) {
   if (text) { void el.offsetWidth; el.classList.add('pop'); }
 }
 
+/** Cuenta regresiva exacta: cada número dura 1 s y la foto sale justo al terminar. */
 async function runCountdown(seconds) {
+  if (seconds <= 0) return !S.cancelled;
+  const t0 = performance.now();
   for (let i = seconds; i >= 1; i--) {
-    if (S.cancelled) return false;
+    if (S.cancelled) { setCountdown(''); return false; }
     setCountdown(String(i));
     beep(i === 1 ? 1100 : 740, 0.12, 0.14);
     haptic(12);
-    await sleep(900);
+    await sleepUntil(t0 + (seconds - i + 1) * 1000);
   }
   setCountdown('');
   return !S.cancelled;
@@ -316,6 +585,7 @@ function setShots(done, total = CONFIG.collageShots) {
 
 const currentSource = () => (S.still || video);
 const mirror = () => (S.still ? false : cam.mirror);
+const zoomNow = () => (S.still ? 1 : cam.digital);
 
 async function onShutter() {
   if (S.recording) { stopVideo(); return; }
@@ -323,28 +593,32 @@ async function onShutter() {
   await ready;
   if (!S.still && !cam.stream) { toast('La cámara aún no está lista.'); return; }
 
+  closePanels();
   S.busy = true; S.cancelled = false;
   try {
     if (S.still) {
       doFlash();
       showResult(await capturePhoto({ source: S.still, mirror: false, overlay }), 'photo');
     } else if (S.mode === 'photo') {
-      if (S.countdownOn && !(await runCountdown(CONFIG.countdownSeconds))) return;
+      if (!(await runCountdown(S.timer))) return;
       doFlash();
-      showResult(await capturePhoto({ source: currentSource(), mirror: mirror(), overlay }), 'photo');
+      showResult(await capturePhoto({ source: currentSource(), mirror: mirror(), overlay, zoom: zoomNow() }), 'photo');
     } else if (S.mode === 'collage') {
+      // Con temporizador, cada foto espera el tiempo completo (3 o 5 s). Sin temporizador la primera sale al instante
+      // y las demás con una pausa corta para que alcancen a cambiar de pose.
       const stills = [];
       for (let i = 0; i < CONFIG.collageShots; i++) {
         setShots(i);
-        if (!(await runCountdown(i === 0 ? 3 : 2))) return;
-        stills.push(grabStill({ source: currentSource(), mirror: mirror() }));
+        const wait = S.timer || (i === 0 ? 0 : CONFIG.collageGapSeconds);
+        if (!(await runCountdown(wait))) return;
+        stills.push(grabStill({ source: currentSource(), mirror: mirror(), zoom: zoomNow() }));
         doFlash();
         setShots(i + 1);
-        await sleep(650);
+        if (i < CONFIG.collageShots - 1) await sleep(700);
       }
       showResult(await composeCollage({ stills, overlay }), 'photo');
     } else if (S.mode === 'video') {
-      if (S.countdownOn && !(await runCountdown(CONFIG.countdownSeconds))) return;
+      if (!(await runCountdown(S.timer))) return;
       await startVideo();
       return; // S.busy sigue activo mientras graba
     }
@@ -358,10 +632,11 @@ async function onShutter() {
 
 async function startVideo() {
   const audioTrack = await cam.getAudioTrack();
+  if (!audioTrack && !cam.demo) toast('Sin micrófono: el video saldrá sin sonido.');
   const maxMs = CONFIG.maxVideoSeconds * 1000;
   beep(1200, 0.1, 0.12);
   S.recording = startVideoRecording({
-    source: video, mirror: cam.mirror, overlay, audioTrack, maxMs,
+    source: video, mirror: cam.mirror, overlay, audioTrack, maxMs, getZoom: () => cam.digital,
     onTick: (ms) => {
       $('#rec-time').textContent = `${formatClock(ms)} / ${formatClock(maxMs)}`;
       $('#shutter-ring').style.strokeDashoffset = String(289 * (1 - Math.min(1, ms / maxMs)));
@@ -432,9 +707,10 @@ function setUploadUI(state, progress = 0, message = '') {
   $('#upload-bar').style.width = `${Math.round(progress * 100)}%`;
   $('#btn-upload-retry').hidden = state !== 'error';
   const text = $('#upload-text');
-  if (state === 'uploading') text.textContent = `☁️ Subiendo al álbum… ${Math.round(progress * 100)}%`;
-  else if (state === 'done') text.textContent = `✅ ¡Listo! Ya está en el álbum de ${party.nick}`;
-  else if (state === 'error') text.textContent = `⚠️ No se pudo subir${message ? ` (${message})` : ''}. Tu recuerdo sigue a salvo en tu celular.`;
+  const ico = $('#upload-icon');
+  if (state === 'uploading') { setIcon(ico, 'cloud-upload'); text.textContent = `Subiendo al álbum… ${Math.round(progress * 100)}%`; }
+  else if (state === 'done') { setIcon(ico, 'circle-check'); text.textContent = `¡Listo! Ya está en el álbum de ${party.nick}`; }
+  else if (state === 'error') { setIcon(ico, 'triangle-alert'); text.textContent = `No se pudo subir${message ? ` (${message})` : ''}. Tu recuerdo sigue a salvo en tu celular.`; }
 }
 
 async function startUpload() {
@@ -457,26 +733,9 @@ async function startUpload() {
 // ───────────────────────── confeti ─────────────────────────
 
 function burst() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const c = $('#fx'), dpr = Math.min(2, window.devicePixelRatio || 1);
-  c.width = innerWidth * dpr; c.height = innerHeight * dpr;
-  const g = c.getContext('2d'); g.scale(dpr, dpr);
-  const colors = ['#FF7A59', '#FFC93C', '#5BC0EB', '#7BD8A4', '#FF8FB1', '#B79CED', '#fff'];
-  const parts = Array.from({ length: 120 }, () => ({
-    x: innerWidth / 2, y: innerHeight * 0.32, vx: (Math.random() - 0.5) * 16, vy: -Math.random() * 15 - 4,
-    w: 6 + Math.random() * 8, h: 4 + Math.random() * 6, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, c: colors[Math.floor(Math.random() * colors.length)],
-  }));
-  const t0 = performance.now();
-  (function frame(now) {
-    const t = now - t0;
-    g.clearRect(0, 0, innerWidth, innerHeight);
-    for (const p of parts) {
-      p.vy += 0.38; p.vx *= 0.992; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
-      g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.globalAlpha = Math.max(0, 1 - t / 2600);
-      g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); g.restore();
-    }
-    if (t < 2600) requestAnimationFrame(frame); else g.clearRect(0, 0, innerWidth, innerHeight);
-  })(t0);
+  if (reduceMotion) return;
+  partyCannons();
+  confetti({ colors: PARTY_COLORS, particleCount: 90, spread: 100, startVelocity: 38, ticks: 220, origin: { x: 0.5, y: 0.35 } });
 }
 
 // ───────────────────────── foto de galería ─────────────────────────
@@ -489,7 +748,7 @@ async function useStillFile(file) {
   img.src = url; img.dataset.url = url;
   try { await img.decode(); } catch { /* se mostrará igual */ }
   S.still = img;
-  if (S.screen === 'camera') { cam.stop(); showStill(); updateModeUI(); } else goto('camera');
+  if (S.screen === 'camera') { cam.stop(); hideCamError(); showCamWait(false); showStill(); updateModeUI(); } else goto('camera');
 }
 
 function clearStillUrl() { const img = $('#still'); if (img.dataset.url) URL.revokeObjectURL(img.dataset.url); img.dataset.url = ''; }
@@ -497,7 +756,7 @@ function clearStillUrl() { const img = $('#still'); if (img.dataset.url) URL.rev
 function showStill() {
   hideCamError();
   video.hidden = true; $('#still').hidden = false;
-  $('#btn-flip').hidden = true;
+  $('#btn-flip').classList.add('is-ghost');
   updateModeUI();
 }
 
@@ -510,11 +769,16 @@ async function leaveStill() {
 
 // ───────────────────────── eventos ─────────────────────────
 
-$('#btn-start').addEventListener('click', () => goto('camera'));
+$('#btn-start').addEventListener('click', openCameraFlow);
+$('#btn-perm-go').addEventListener('click', acceptPermissionsIntro);
+$('#btn-perm-back').addEventListener('click', back);
 $('#btn-album').addEventListener('click', () => goto('album'));
 $('#btn-to-album').addEventListener('click', () => goto('album'));
 $('#btn-album-back').addEventListener('click', back);
 $('#btn-close').addEventListener('click', back);
+
+$('#hero').addEventListener('click', celebrate);
+$('#hero').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); celebrate(); } });
 
 $('#btn-retry').addEventListener('click', () => enterCamera());
 $('#btn-demo').addEventListener('click', () => { cam.demo = true; S.demo = true; enterCamera(); });
@@ -524,17 +788,34 @@ $('#file-pick-2').addEventListener('change', (e) => { useStillFile(e.target.file
 $('#btn-gallery').addEventListener('click', () => { if (S.busy) return; if (S.still) leaveStill(); else $('#file-pick-2').click(); });
 
 $('#btn-flip').addEventListener('click', async () => {
-  if (S.busy) return;
-  try { await cam.flip(); applyCamUI(); } catch (e) { console.warn(e); toast('No se pudo cambiar de cámara.'); try { await cam.start(); applyCamUI(); } catch { /* */ } }
+  if (S.busy || S.zooming) return;
+  try { await cam.flip(); S.zoom = 1; applyCamUI(); } catch (e) { console.warn(e); toast('No se pudo cambiar de cámara.'); try { await cam.start(); S.zoom = 1; applyCamUI(); } catch { /* */ } }
 });
 $('#btn-sound').addEventListener('click', () => { sound.toggle(); updateModeUI(); beep(900, 0.08); });
-$('#btn-timer').addEventListener('click', () => {
-  S.countdownOn = !S.countdownOn;
-  localStorage.setItem('camifest.countdown', S.countdownOn ? 'on' : 'off');
-  updateModeUI();
-});
+
+$('#btn-timer').addEventListener('click', toggleTimerPop);
+$$('#timer-pop button').forEach((b) => b.addEventListener('click', () => setTimer(Number(b.dataset.timer))));
+$('#btn-frames').addEventListener('click', () => toggleFrames());
+$('#frame-strip').addEventListener('scroll', () => { if (drawerOpen()) scheduleDrawerClose(4500); }, { passive: true });
+$$('#zoom-pill button').forEach((b) => b.addEventListener('click', () => onZoom(Number(b.dataset.zoom))));
 $$('#mode-tabs button').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
 $('#btn-shutter').addEventListener('click', onShutter);
+
+// deslizar sobre la cámara cambia de marco; tocarla cierra los paneles
+let swipe = null;
+stage.addEventListener('pointerdown', (e) => {
+  if ((e.pointerType === 'mouse' && e.button !== 0) || e.target.closest('.frame-drawer, .timer-pop, .cam-error')) { swipe = null; return; }
+  swipe = { x: e.clientX, y: e.clientY, t: performance.now() };
+});
+stage.addEventListener('pointerup', (e) => {
+  if (!swipe) return;
+  const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y, dt = performance.now() - swipe.t;
+  swipe = null;
+  if (S.busy) return;
+  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.6 && dt < 700) nextFrame(dx < 0 ? 1 : -1);
+  else if (Math.abs(dx) < 10 && Math.abs(dy) < 10) closePanels();
+});
+stage.addEventListener('pointercancel', () => { swipe = null; });
 
 $('#btn-phrase').addEventListener('click', openPhraseSheet);
 $('#sheet-phrases').addEventListener('click', (e) => { if (e.target.hasAttribute('data-close')) closePhraseSheet(); });
@@ -548,13 +829,13 @@ $('#phrase-form').addEventListener('submit', (e) => {
 
 $('#btn-save').addEventListener('click', async () => {
   const r = S.result; if (!r) return;
-  const out = await saveToDevice(r.blob, r.filename, `Fiesta de ${party.name} 🎉`);
-  if (out === 'downloaded') toast('¡Guardado! Búscalo en tus descargas o galería 🎉');
-  else if (out === 'shared') toast('¡Listo! 🎉');
+  const out = await saveToDevice(r.blob, r.filename, `Fiesta de ${party.name}`);
+  if (out === 'downloaded') toast('¡Guardado! Búscalo en tus descargas o galería.');
+  else if (out === 'shared') toast('¡Listo!');
 });
 $('#btn-share').addEventListener('click', async () => {
   const r = S.result; if (!r) return;
-  const out = await shareFile(r.blob, r.filename, `Fiesta de ${party.name} 🎉`);
+  const out = await shareFile(r.blob, r.filename, `Fiesta de ${party.name}`);
   if (out === 'unsupported') { downloadBlob(r.blob, r.filename); toast('Tu navegador no puede compartir desde aquí; lo descargamos.'); }
 });
 $('#btn-again').addEventListener('click', () => { if (history.state?.screen === 'result') history.back(); else goto('camera'); });
@@ -572,5 +853,4 @@ document.addEventListener('visibilitychange', () => {
   if (!live) enterCamera(); else lockScreen();
 });
 
-// Al elegir un marco, mantenerlo a la vista
-ready.then(() => $$('.frame-btn')[S.frameIndex]?.scrollIntoView({ inline: 'center', block: 'nearest' }));
+updateTimerUI();

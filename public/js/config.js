@@ -18,11 +18,19 @@ export const CONFIG = {
   //   ''      → sin subida ni álbum (solo guardar en el celular)
   //   'mock'  → simulacro local para probar la pantalla del álbum sin R2
   // También se puede probar con  ?api=https://…  en la dirección de la página.
-  apiBase: '',
+  apiBase: 'https://regibazarapi.onrender.com/api/camifest',
 
   maxVideoSeconds: 20,
-  countdownSeconds: 3,
   collageShots: 4,
+
+  // Temporizador: 0 = desactivado. Se elige en la cámara.
+  timerOptions: [0, 3, 5],
+  defaultTimer: 3,
+  // Con el temporizador desactivado, el collage espera esto entre una foto y la siguiente (la primera sale al instante).
+  collageGapSeconds: 2,
+
+  // Niveles de zoom de la cámara.
+  zoomLevels: [0.5, 1, 2, 5],
 
   // {name} {nick} {age} {edad}  se reemplazan solos.
   phrases: [

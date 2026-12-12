@@ -393,7 +393,24 @@ function toSticker(img, outline = 9) {
 }
 
 const mascots = {};
-const customStickers = [null, null, null, null];
+
+/**
+ * Elenco de personajes. Cada uno es un archivo characters/personaje-N.png (N = posición + 1).
+ * `scale` ajusta su tamaño relativo al dibujarlo (los adultos un poco más altos).
+ */
+export const ROSTER = [
+  { id: 'bingo',  name: 'Bingo',  scale: 0.96 },
+  { id: 'bluey',  name: 'Bluey',  scale: 1.0 },
+  { id: 'chilli', name: 'Chilli', scale: 1.1 },
+  { id: 'bandit', name: 'Bandit', scale: 1.12 },
+  { id: 'muffin', name: 'Muffin', scale: 0.92 },
+  { id: 'socks',  name: 'Socks',  scale: 0.95 },
+  { id: 'rusty',  name: 'Rusty',  scale: 1.0 },
+  { id: 'lucky',  name: 'Lucky',  scale: 1.0 },
+  { id: 'honey',  name: 'Honey',  scale: 1.0 },
+  { id: 'coco',   name: 'Coco',   scale: 1.02 },
+];
+const customStickers = ROSTER.map(() => null);
 
 export async function loadMascots() {
   for (const [id, def] of Object.entries(PUPS)) {
@@ -409,48 +426,92 @@ const loadImage = (src) => new Promise((resolve, reject) => {
   img.src = src;
 });
 
-/** Recorta el espacio transparente de alrededor y reduce el tamaño para que todos los personajes midan parecido. */
-function trimAndScale(img, maxH = 640) {
+/**
+ * Prepara un personaje: lo reduce, le quita la sombra gris plana que traen los PNG bajo los pies
+ * (si no, el contorno blanco de la calcomanía la rodearía) y recorta el espacio vacío de alrededor.
+ */
+function prepareCharacter(img, maxH = 700) {
   const scale = Math.min(1, maxH / img.naturalHeight);
   const w = Math.max(1, Math.round(img.naturalWidth * scale)), h = Math.max(1, Math.round(img.naturalHeight * scale));
   const work = document.createElement('canvas'); work.width = w; work.height = h;
   const g = work.getContext('2d', { willReadFrequently: true });
   g.drawImage(img, 0, 0, w, h);
-  const { data } = g.getImageData(0, 0, w, h);
-  let x0 = w, y0 = h, x1 = -1, y1 = -1;
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
+  const frame = g.getImageData(0, 0, w, h);
+  const { data } = frame;
+
+  // 1) caja del dibujo (ignorando lo casi transparente)
+  const bounds = () => {
+    let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       if (data[(y * w + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     }
+    return { x0, y0, x1, y1 };
+  };
+  let b = bounds();
+  if (b.x1 < 0) return work;
+
+  // 2) sombra: es una mancha de transparencia constante en el 25 % de abajo
+  const yStart = Math.floor(b.y1 - (b.y1 - b.y0) * 0.25);
+  const counts = new Map();
+  for (let y = yStart; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) {
+    const a = data[(y * w + x) * 4 + 3];
+    if (a > 12 && a < 200) counts.set(a, (counts.get(a) || 0) + 1);
   }
-  if (x1 < 0) return work;
-  const tw = x1 - x0 + 1, th = y1 - y0 + 1;
+  let plateau = 0, best = 0;
+  for (const [a, n] of counts) if (n > best) { best = n; plateau = a; }
+  if (best > 250) {
+    for (let y = yStart; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) {
+      const i = (y * w + x) * 4 + 3;
+      if (data[i] <= plateau + 8) data[i] = 0;
+    }
+    g.putImageData(frame, 0, 0);
+    b = bounds();
+  }
+
+  // 3) recortar
+  const tw = b.x1 - b.x0 + 1, th = b.y1 - b.y0 + 1;
   const out = document.createElement('canvas'); out.width = tw; out.height = th;
-  out.getContext('2d').drawImage(work, x0, y0, tw, th, 0, 0, tw, th);
+  out.getContext('2d').drawImage(work, b.x0, b.y0, tw, th, 0, 0, tw, th);
   return out;
 }
 
 /**
- * Calcomanías propias (opcional): characters/personaje-1.png … personaje-4.png.
- * Se cargan en segundo plano para no retrasar la cámara. Devuelve cuántas encontró.
+ * Carga characters/personaje-1.png … personaje-10.png en segundo plano (para no retrasar la cámara).
+ * Los que falten simplemente no se usan. Devuelve cuántos encontró.
  */
 export async function loadCustomStickers() {
   let found = 0;
-  await Promise.all(customStickers.map(async (_, i) => {
+  await Promise.all(ROSTER.map(async (_, i) => {
     try {
       const img = await loadImage(`characters/personaje-${i + 1}.png`);
-      customStickers[i] = toSticker(trimAndScale(img));
+      customStickers[i] = toSticker(prepareCharacter(img));
       found++;
-    } catch { /* ese archivo no existe: se queda la mascota original */ }
+    } catch { /* ese archivo no existe: se omite */ }
   }));
   return found;
 }
 
-const DEFAULT_SLOTS = ['cami', 'choco', 'nube', 'pepa'];
+export const loadedCharacters = () => customStickers.map((s, i) => (s ? ROSTER[i].id : null)).filter(Boolean);
 
-/** Devuelve la calcomanía del espacio `slot` (0..3): tu PNG si existe, si no la mascota original. */
-export function sticker(slot) {
-  return customStickers[slot] || mascots[DEFAULT_SLOTS[slot]];
+const FALLBACK_PUPS = ['cami', 'choco', 'nube', 'pepa'];
+
+/**
+ * Reparto de un marco: `wanted` son posiciones del elenco (0 = Bingo, 1 = Bluey…).
+ * Si falta un archivo se reemplaza por otro personaje que sí esté cargado y no se repita en el marco;
+ * si no hay ninguno, queda la mascota original.
+ */
+export function castFor(wanted) {
+  const loaded = customStickers.map((s, i) => (s ? i : -1)).filter((i) => i >= 0);
+  const used = new Set(wanted.filter((i) => customStickers[i]));
+  return wanted.map((slot, k) => {
+    let idx = customStickers[slot] ? slot : -1;
+    if (idx < 0 && loaded.length) {
+      idx = loaded.find((i) => !used.has(i)) ?? loaded[k % loaded.length];
+      used.add(idx);
+    }
+    if (idx >= 0) return { img: customStickers[idx], scale: ROSTER[idx].scale };
+    return { img: mascots[FALLBACK_PUPS[k % FALLBACK_PUPS.length]], scale: 1 };
+  });
 }
 
 /** Dibuja la calcomanía con la base en (x, y) y altura `h`. */
@@ -460,4 +521,9 @@ export function drawSticker(ctx, img, x, y, h, { flip = false, rot = 0 } = {}) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(rot); if (flip) ctx.scale(-1, 1);
   ctx.drawImage(img, -w / 2, -h, w, h);
   ctx.restore();
+}
+
+/** Igual que drawSticker pero para un elemento del reparto (aplica su escala). */
+export function place(ctx, member, x, y, h, opts) {
+  if (member?.img) drawSticker(ctx, member.img, x, y, h * (member.scale ?? 1), opts);
 }
