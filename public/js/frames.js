@@ -146,7 +146,7 @@ export const FRAMES = [
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 10; rr(ctx, win.x, win.y, win.w, win.h, win.r); ctx.stroke();
       ctx.strokeStyle = C.sun; ctx.lineWidth = 5; ctx.setLineDash([2, 16]); ctx.lineCap = 'round';
       rr(ctx, win.x - 22, win.y - 22, win.w + 44, win.h + 44, win.r + 16); ctx.stroke(); ctx.setLineDash([]);
-      drawWordmark(ctx, { text: T.nick.toUpperCase(), cx: W / 2, cy: 116, size: 190 });
+      drawWordmark(ctx, { text: T.nick, cx: W / 2, cy: 114, size: 175 });
       ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 8;
       ctx.fillStyle = '#fff'; rr(ctx, 250, 1218, 580, 150, 30); ctx.fill(); ctx.restore();
       ctx.strokeStyle = C.sun; ctx.lineWidth = 10; rr(ctx, 264, 1232, 552, 122, 22); ctx.stroke();

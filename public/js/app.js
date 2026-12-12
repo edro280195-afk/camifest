@@ -97,7 +97,7 @@ function buildFloaters() {
 async function buildWordmark() {
   const title = $('#name-title');
   try { await Promise.race([document.fonts.load(`900 100px ${WORD_FAMILY}`), sleep(2500)]); } catch { /* usa la fuente de respaldo */ }
-  const canvas = renderWordmark({ text: party.nick.toUpperCase(), eyebrow: 'Fiesta de' });
+  const canvas = renderWordmark({ text: party.nick, eyebrow: 'Fiesta de' });
   canvas.className = 'wordmark';
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', `Fiesta de ${party.nick}`);

@@ -6,10 +6,10 @@
   font-display: swap;
 }
 
-/* Heyam solo trae un peso; el rango evita que el navegador "engorde" las letras artificialmente */
+/* Blue Custard solo trae un peso; el rango evita que el navegador "engorde" las letras artificialmente */
 @font-face {
-  font-family: 'Heyam';
-  src: url('../fonts/Heyam.ttf') format('truetype');
+  font-family: 'Blue Custard';
+  src: url('../fonts/Blue_Custard_v1.01.otf') format('opentype');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;

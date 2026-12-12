@@ -530,12 +530,13 @@ export function place(ctx, member, x, y, h, opts) {
 
 // ───────────────────────── rótulo estilo Bluey ─────────────────────────
 // Letras gordas y redonditas, como los títulos de la serie, con el naranja de Bingo, sobre una nube.
-// Heyam es la fuente principal; no trae letras con acento ni ¡ ¿, así que Grandstander las completa si hacen falta.
+// Blue Custard es la fuente principal (hecha como homenaje a la de la serie); no trae letras con acento ni ¡ ¿,
+// así que Grandstander las completa si hacen falta.
 
-export const WORD_FAMILY = 'Heyam';
+export const WORD_FAMILY = 'Blue Custard';
 export const WORD_STACK = `"${WORD_FAMILY}", "Grandstander", "Fredoka", "Arial Rounded MT Bold", system-ui, sans-serif`;
 export const wordFont = (px, weight = 900) => `${weight} ${Math.round(px)}px ${WORD_STACK}`;
-export const BINGO_PALETTE = { orange: '#FBB070', deep: '#EE8A3E', light: '#FFD3A6', ink: '#5A5A87' };
+export const BINGO_PALETTE = { orange: '#FB971A', deep: '#D9760A', light: '#FFB752', ink: '#5A5A87' };
 
 /** Nube blanca de bordes redondeados. Su alto visible es cercano a 1.08 × h y queda un poco arriba de `cy`. */
 export function cloudBlob(ctx, cx, cy, w, h, { fill = '#ffffff', shadow = true } = {}) {
@@ -571,18 +572,20 @@ function spacedText(ctx, text, cx, baseline, spacing) {
  */
 export function drawWordmark(ctx, { text, eyebrow = '', cx, cy, size, cloud = true }) {
   const P = BINGO_PALETTE;
-  const letters = [...text];
-  const rots = [-0.07, 0.05, -0.04, 0.07], dys = [0, -0.05, 0.03, -0.035];
+  // Blue Custard dibuja las minúsculas c y a chiquitas y la m y la i altas: así se ve "caMI", como en la serie
+  const letters = [...text.toLowerCase()];
+  const rots = [-0.05, 0.04, -0.03, 0.05], dys = [0, -0.03, 0.02, -0.025];
+  const fs = size * (eyebrow ? 1 : 0.9); // sin la línea de arriba, las letras altas necesitan más aire dentro de la nube
   ctx.save();
-  ctx.font = wordFont(size);
+  ctx.font = wordFont(fs);
   const widths = letters.map((c) => ctx.measureText(c).width);
-  const track = size * 0.006;
+  const track = fs * 0.006;
   const total = widths.reduce((a, b) => a + b, 0) + track * (letters.length - 1);
-  const cap = size * 0.72;
-  const base = eyebrow ? cy + size * 0.515 : cy + size * 0.36;
+  const cap = fs * 0.79;
+  const base = eyebrow ? cy + size * 0.515 : cy + size * 0.38;
 
   if (cloud) {
-    const h = size * (eyebrow ? 1.5 : 1.13);
+    const h = size * (eyebrow ? 1.5 : 1.22);
     cloudBlob(ctx, cx, cy + h * 0.12, total + size * 0.8, h);
   }
   if (eyebrow) {
@@ -595,16 +598,16 @@ export function drawWordmark(ctx, { text, eyebrow = '', cx, cy, size, cloud = tr
   letters.forEach((chr, i) => {
     const w = widths[i];
     ctx.save();
-    ctx.translate(x + w / 2, base + dys[i % dys.length] * size);
+    ctx.translate(x + w / 2, base + dys[i % dys.length] * fs);
     ctx.rotate(rots[i % rots.length]);
-    ctx.font = wordFont(size); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
+    ctx.font = wordFont(fs); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
     // relieve: la misma letra, más oscura y un poco más abajo
-    ctx.fillStyle = P.deep; ctx.strokeStyle = P.deep; ctx.lineWidth = size * 0.04;
-    ctx.strokeText(chr, 0, size * 0.05); ctx.fillText(chr, 0, size * 0.05);
+    ctx.fillStyle = P.deep; ctx.strokeStyle = P.deep; ctx.lineWidth = fs * 0.04;
+    ctx.strokeText(chr, 0, fs * 0.05); ctx.fillText(chr, 0, fs * 0.05);
     // cara de la letra
     const g = ctx.createLinearGradient(0, -cap, 0, 0);
     g.addColorStop(0, P.light); g.addColorStop(0.5, P.orange); g.addColorStop(1, P.orange);
-    ctx.fillStyle = g; ctx.strokeStyle = g; ctx.lineWidth = size * 0.02;
+    ctx.fillStyle = g; ctx.strokeStyle = g; ctx.lineWidth = fs * 0.02;
     ctx.strokeText(chr, 0, 0); ctx.fillText(chr, 0, 0);
     ctx.restore();
     x += w + track;
