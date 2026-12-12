@@ -2,7 +2,7 @@
 
 import { CONFIG, fillPhrase, ageText } from './config.js';
 import { $, $$, sleep, toast, haptic, beep, shutterSound, tadaSound, sound, stamp, formatClock, isIOS } from './util.js';
-import { loadMascots, PUPS, pupSvg } from './art.js';
+import { loadMascots, loadCustomStickers, PUPS, pupSvg } from './art.js';
 import { FRAMES, buildTheme, renderFrame, W as FW, H as FH } from './frames.js';
 import { Camera } from './camera.js';
 import { capturePhoto, grabStill, composeCollage, startVideoRecording, pickVideoMime } from './capture.js';
@@ -43,6 +43,13 @@ const ready = (async () => {
   buildPhraseSheet();
   refreshOverlay();
 })();
+
+// Los personajes propios (characters/personaje-N.png) pesan más: se cargan después y se redibujan los marcos.
+ready.then(() => loadCustomStickers()).then((found) => {
+  if (!found) return;
+  buildFrameStrip();
+  refreshOverlay();
+});
 
 function fillWelcome() {
   $('#theme-name').textContent = party.theme;

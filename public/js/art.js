@@ -375,7 +375,8 @@ const svgToImage = (svg) => new Promise((resolve, reject) => {
 
 /** Convierte el dibujo en "calcomanía": le pone un contorno blanco alrededor. */
 function toSticker(img, outline = 9) {
-  const m = outline + 4, w = img.naturalWidth + m * 2, h = img.naturalHeight + m * 2;
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+  const m = outline + 4, w = iw + m * 2, h = ih + m * 2;
   const sil = document.createElement('canvas'); sil.width = w; sil.height = h;
   const sc = sil.getContext('2d');
   sc.drawImage(img, m, m); sc.globalCompositeOperation = 'source-in'; sc.fillStyle = '#fff'; sc.fillRect(0, 0, w, h);
@@ -398,14 +399,51 @@ export async function loadMascots() {
   for (const [id, def] of Object.entries(PUPS)) {
     mascots[id] = toSticker(await svgToImage(pupSvg(def, 420)));
   }
-  // Calcomanías propias (opcional): characters/personaje-1.png … personaje-4.png
-  await Promise.all(customStickers.map((_, i) => new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => { customStickers[i] = img; resolve(); };
-    img.onerror = () => resolve();
-    img.src = `characters/personaje-${i + 1}.png`;
-  })));
   return mascots;
+}
+
+const loadImage = (src) => new Promise((resolve, reject) => {
+  const img = new Image();
+  img.onload = () => resolve(img);
+  img.onerror = reject;
+  img.src = src;
+});
+
+/** Recorta el espacio transparente de alrededor y reduce el tamaño para que todos los personajes midan parecido. */
+function trimAndScale(img, maxH = 640) {
+  const scale = Math.min(1, maxH / img.naturalHeight);
+  const w = Math.max(1, Math.round(img.naturalWidth * scale)), h = Math.max(1, Math.round(img.naturalHeight * scale));
+  const work = document.createElement('canvas'); work.width = w; work.height = h;
+  const g = work.getContext('2d', { willReadFrequently: true });
+  g.drawImage(img, 0, 0, w, h);
+  const { data } = g.getImageData(0, 0, w, h);
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (data[(y * w + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    }
+  }
+  if (x1 < 0) return work;
+  const tw = x1 - x0 + 1, th = y1 - y0 + 1;
+  const out = document.createElement('canvas'); out.width = tw; out.height = th;
+  out.getContext('2d').drawImage(work, x0, y0, tw, th, 0, 0, tw, th);
+  return out;
+}
+
+/**
+ * Calcomanías propias (opcional): characters/personaje-1.png … personaje-4.png.
+ * Se cargan en segundo plano para no retrasar la cámara. Devuelve cuántas encontró.
+ */
+export async function loadCustomStickers() {
+  let found = 0;
+  await Promise.all(customStickers.map(async (_, i) => {
+    try {
+      const img = await loadImage(`characters/personaje-${i + 1}.png`);
+      customStickers[i] = toSticker(trimAndScale(img));
+      found++;
+    } catch { /* ese archivo no existe: se queda la mascota original */ }
+  }));
+  return found;
 }
 
 const DEFAULT_SLOTS = ['cami', 'choco', 'nube', 'pepa'];
